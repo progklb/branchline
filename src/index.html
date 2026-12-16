@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;800&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#faf8f5,#141215);--ink:light-dark(#17151a,#efe9e2);--mute:light-dark(#6b6670,#9d97a2);--card:light-dark(#fff,#1e1b20);--line:light-dark(#e7e1d9,#2e2a31);--branch:light-dark(#cdc5bb,#423c47);--strip:light-dark(#1d1a20,#050405);--acc:#e5383b;--band:light-dark(#d62828,#9e1619);--p1:#e5383b;--p2:#f08a24;--p3:#3d7bfd;--p4:light-dark(#8d8992,#78737d)}
+:root{color-scheme:light dark;--bg:light-dark(#faf8f5,#141215);--ink:light-dark(#17151a,#efe9e2);--mute:light-dark(#6b6670,#9d97a2);--card:light-dark(#fff,#1e1b20);--line:light-dark(#e7e1d9,#2e2a31);--branch:light-dark(#cdc5bb,#423c47);--strip:light-dark(#1d1a20,#050405);--acc:#e5383b;--band:light-dark(#d62828,#9e1619);--p1:#e5383b;--p2:#f08a24;--p3:#3d7bfd;--p4:light-dark(#8d8992,#78737d);--port:light-dark(#6d4bd8,#9b82f5);--adv:light-dark(#1f8a52,#4cc184)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Archivo,system-ui,sans-serif;overflow-x:clip}
@@ -34,7 +34,7 @@ h1{font-size:clamp(32px,7vw,48px);line-height:1.05;margin:0;font-weight:800;lett
 <header>
   <div class="wrap">
     <h1>Branchline</h1>
-    <p class="sub">Photography content roadmap. Goals branch off the timeline; subtasks grow from goals.</p>
+    <p class="sub">Content roadmap. Goals branch off the timeline; pick three a week and ship them.</p>
     <div class="stats" id="stats"></div>
     <div class="bar"><i id="bar"></i></div>
   </div>
@@ -54,11 +54,22 @@ h1{font-size:clamp(32px,7vw,48px);line-height:1.05;margin:0;font-weight:800;lett
 .sw input::after{content:'';position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;transition:transform .25s cubic-bezier(.3,1.4,.5,1)}
 .sw input:checked{background:var(--acc)}
 .sw input:checked::after{transform:translateX(16px)}
+.views{display:flex;gap:2px;padding:3px;border-radius:14px;background:color-mix(in srgb,var(--ink) 7%,transparent);flex:none}
+.views button{height:38px;border:0;border-radius:11px;background:none;padding:0 14px;font-weight:600;font-size:14px;color:var(--mute);transition:background .2s,color .2s}
+.views button[aria-selected=true]{background:var(--card);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.views b{display:inline-grid;place-items:center;min-width:20px;height:20px;border-radius:10px;background:var(--acc);color:#fff;font-size:12px;margin-left:6px;padding:0 5px}
+.pchip{--c:var(--port)}.pchip.adv{--c:var(--adv)}
 .new-g{height:44px;border:0;border-radius:12px;background:var(--ink);color:var(--bg);font-weight:600;padding:0 16px;margin-left:auto}
 </style>
 <div class="tools">
   <div class="wrap">
-    <input id="q" type="search" placeholder="Search tasks  ( / )" aria-label="Search tasks">
+    <div class="views" role="tablist" aria-label="View">
+      <button role="tab" data-v="tree" aria-selected="true">Roadmap</button>
+      <button role="tab" data-v="week" aria-selected="false">This week<b id="wkc"></b></button>
+      <button role="tab" data-v="pipe" aria-selected="false">Pipeline</button>
+    </div>
+    <input id="q" type="search" placeholder="Search  ( / )" aria-label="Search tasks">
+    <div class="chips" id="pills" role="group" aria-label="Filter by pillar"></div>
     <div class="chips" id="chips" role="group" aria-label="Filter by priority"></div>
     <label class="sw"><input type="checkbox" id="hide"> Hide done</label>
     <button class="new-g" id="newg">+ New goal</button>
@@ -83,8 +94,12 @@ main{padding:26px 0 120px}
 </style>
 <main>
   <div class="wrap">
-    <p class="demo">Sample roadmap to start with. Your changes are saved on this computer.</p>
-    <ol class="tl" id="tree" aria-label="Roadmap timeline"></ol>
+    <section id="v-tree">
+      <p class="demo">Sample roadmap to start with. Your changes are saved on this computer.</p>
+      <ol class="tl" id="tree" aria-label="Roadmap timeline"></ol>
+    </section>
+    <section id="v-week" hidden></section>
+    <section id="v-pipe" hidden></section>
   </div>
 </main>
 
@@ -164,6 +179,74 @@ main{padding:26px 0 120px}
 </style>
 
 <style>
+.pl{display:inline-flex;align-items:center;gap:4px;font-weight:600;font-size:12px;padding:1px 8px;border-radius:99px;color:var(--pc);background:color-mix(in srgb,var(--pc) 13%,transparent)}
+.pl.portfolio{--pc:var(--port)}.pl.adventure{--pc:var(--adv)}
+.sg{display:inline-flex;align-items:center;gap:5px;font-weight:600;font-size:12px;color:var(--ink)}
+.sg i{display:inline-flex;gap:2px}.sg i u{width:6px;height:6px;border-radius:50%;background:var(--branch)}.sg i u.on{background:var(--ink)}
+.sg.posted{color:var(--adv)}.sg.posted i u.on{background:var(--adv)}
+.pk{font-weight:700;color:var(--acc)}
+.acts .stp{background:color-mix(in srgb,var(--ink) 6%,var(--card))}
+.acts .pick{border-color:var(--acc);color:var(--acc)}
+.acts .pick[aria-pressed=true]{background:var(--acc);color:#fff}
+/* this week */
+.wk h2,.pp h2{font-size:26px;font-weight:800;margin:0;line-height:1.1}
+.wk .lede,.pp .lede{color:var(--mute);margin:6px 0 18px;max-width:62ch}
+.slots{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.slot{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 14px 12px;display:flex;flex-direction:column;gap:8px;position:relative;overflow:hidden;min-height:190px;animation:rise .45s var(--d,0ms) both cubic-bezier(.2,.8,.2,1)}
+.slot::before{content:'';position:absolute;inset:0 0 auto;height:5px;background:var(--pc,var(--branch))}
+.slot.portfolio{--pc:var(--port)}.slot.adventure{--pc:var(--adv)}
+.slot.empty{border-style:dashed;background:none;align-items:center;justify-content:center;color:var(--mute);text-align:center;font-size:14px}
+.slot.empty::before{display:none}
+.slot.empty b{display:grid;place-items:center;width:36px;height:36px;border-radius:50%;border:2px dashed var(--branch);font-size:18px;margin-bottom:4px}
+.slot .st{font-weight:700;font-size:17px;line-height:1.25}
+.slot .in{font-size:13px;color:var(--mute)}
+.slot .mt{margin:0}
+.slot.posted .st{text-decoration:line-through;opacity:.55}
+.stepper{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:3px;margin-top:auto}
+.stepper span{height:6px;border-radius:3px;background:var(--branch);transition:background .3s}
+.stepper span.on{background:var(--pc,var(--ink))}
+.slab{display:flex;justify-content:space-between;font-size:12px;color:var(--mute);font-weight:600}
+.sacts{display:flex;gap:6px}
+.sacts button{height:38px;border-radius:10px;border:1px solid var(--line);background:none;font-size:14px;font-weight:600;padding:0 12px}
+.sacts .go{flex:1;background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.sacts .go:disabled{background:none;color:var(--adv);border-color:var(--adv);cursor:default}
+.mix{display:flex;flex-wrap:wrap;align-items:center;gap:6px 16px;margin:18px 0 6px;font-size:14px;color:var(--mute)}
+.mixbar{flex:1 1 200px;height:10px;border-radius:5px;background:color-mix(in srgb,var(--adv) 70%,transparent);position:relative;overflow:visible;display:flex}
+.mixbar i{display:block;height:100%;background:var(--port);border-radius:5px 0 0 5px;transition:width .6s}
+.mixbar em{position:absolute;top:-4px;bottom:-4px;left:60%;width:2px;background:var(--ink);border-radius:1px}
+.mix .k{display:inline-flex;align-items:center;gap:5px}.mix .k::before{content:'';width:9px;height:9px;border-radius:50%;background:var(--c)}
+.wk h3{font-size:16px;font-weight:800;margin:28px 0 10px;display:flex;align-items:baseline;gap:10px}
+.wk h3 small{font-weight:500;color:var(--mute);font-size:13px}
+.sug{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.sug li{display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 8px 8px 12px}
+.sug .sc{display:flex;gap:3px;flex:none}.sug .sc u{width:8px;height:18px;border-radius:3px;background:var(--branch)}.sug .sc u.on{background:var(--acc)}
+.sug .tx{flex:1}
+.sug .tx b{font-weight:600;display:block}
+.sug .tx span{font-size:13px;color:var(--mute)}
+.sug .why{display:inline-flex;gap:4px;flex-wrap:wrap}
+.sug .why em{font-style:normal;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;padding:1px 6px;border-radius:5px;background:color-mix(in srgb,var(--ink) 7%,transparent);color:var(--mute)}
+.sug button{height:38px;border-radius:10px;border:1px solid var(--acc);background:none;color:var(--acc);font-weight:600;padding:0 14px;flex:none}
+.sug button:disabled{opacity:.35;cursor:default}
+.sug .none{justify-content:center;color:var(--mute);border-style:dashed;background:none}
+.rv{background:color-mix(in srgb,var(--ink) 4%,transparent);border-radius:14px;padding:12px 14px}
+.rv p{margin:0 0 8px;font-size:14px}
+/* pipeline */
+.cols{display:grid;grid-template-columns:repeat(5,minmax(160px,1fr));gap:10px;overflow-x:auto;padding-bottom:10px}
+.col{background:color-mix(in srgb,var(--ink) 4%,transparent);border-radius:14px;padding:10px;min-height:220px}
+.col h4{margin:2px 2px 10px;font-size:14px;font-weight:800;display:flex;justify-content:space-between}
+.col h4 span{color:var(--mute);font-weight:600}
+.cd{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--pc,var(--branch));border-radius:10px;padding:8px 8px 6px 10px;margin-bottom:8px;animation:rise .4s var(--d,0ms) both}
+.cd.portfolio{--pc:var(--port)}.cd.adventure{--pc:var(--adv)}
+.cd b{display:block;font-weight:600;font-size:14px;line-height:1.3}
+.cd span{display:block;font-size:12px;color:var(--mute);margin-top:2px}
+.cd nav{display:flex;justify-content:space-between;align-items:center;margin-top:4px}
+.cd nav button{width:34px;height:30px;border-radius:8px;border:1px solid var(--line);background:none;font-weight:700;color:var(--mute)}
+.cd nav button:disabled{visibility:hidden}
+.body-pipe .wrap{max-width:1240px}
+.cd nav em{white-space:nowrap;font-style:normal;font-size:12px;font-weight:700;color:var(--acc)}
+@media(max-width:720px){.slots{grid-template-columns:1fr}.slot{min-height:0}}
+</style>
+<style>
 dialog{border:0;border-radius:20px;padding:0;width:min(520px,calc(100% - 20px));background:var(--card);color:var(--ink);box-shadow:0 30px 80px -20px rgba(0,0,0,.5)}
 dialog[open]{animation:sheet .35s cubic-bezier(.2,.9,.3,1.1)}
 @keyframes sheet{from{opacity:0;transform:translateY(30px) scale(.97)}}
@@ -176,6 +259,8 @@ form input[type=text],form input[type=date],form textarea{font-size:16px;font-we
 form textarea{min-height:84px;resize:vertical}
 .seg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
 .seg label{display:block}
+.seg3{grid-template-columns:repeat(3,minmax(0,1fr))}
+form select{font-size:16px;font-weight:400;border:1px solid var(--line);background:var(--bg);border-radius:12px;padding:10px 12px;min-height:44px;width:100%}
 .seg input{position:absolute;opacity:0}
 .seg span{display:flex;align-items:center;justify-content:center;gap:6px;height:44px;border-radius:12px;border:1px solid var(--line);font-weight:600;cursor:pointer;transition:background .2s,color .2s}
 .seg span::before{content:'';width:9px;height:9px;border-radius:50%;background:var(--c)}
@@ -200,6 +285,14 @@ form textarea{min-height:84px;resize:vertical}
     <label>Title<input type="text" id="ft" required maxlength="140" autocomplete="off"></label>
     <label>Notes<textarea id="fd" placeholder="Shot list, gear, references…"></textarea></label>
     <label>Due date<input type="date" id="fdue"></label>
+    <div><div style="font-size:14px;font-weight:600;margin-bottom:5px">Pillar</div>
+      <div class="seg seg3">
+        <label style="--c:var(--p4)"><input type="radio" name="pil" value=""><span>None</span></label>
+        <label style="--c:var(--port)"><input type="radio" name="pil" value="portfolio"><span>Portfolio</span></label>
+        <label style="--c:var(--adv)"><input type="radio" name="pil" value="adventure"><span>Adventure</span></label>
+      </div>
+    </div>
+    <label>Stage<select id="fst"><option value="">Not content (no stage)</option><option value="idea">Idea</option><option value="edited">Edited</option><option value="captioned">Captioned</option><option value="scheduled">Scheduled</option><option value="posted">Posted</option></select></label>
     <div><div style="font-size:14px;font-weight:600;margin-bottom:5px">Priority</div>
       <div class="seg">
         <label class="p1"><input type="radio" name="pri" value="1"><span>P1</span></label>
@@ -216,10 +309,12 @@ form textarea{min-height:84px;resize:vertical}
   </form>
 </dialog>
 <div id="toast" role="status"><span id="tm"></span><button id="tu">Undo</button></div>
-<div class="wrap"><div class="foot"><span>Keys: N new goal · / search · H hide done · Ctrl+Z undo</span><button id="reset">Reset to sample</button></div></div>
+<div class="wrap"><div class="foot"><span>Keys: 1 2 3 switch view · N new goal · / search · H hide done · Ctrl+Z undo</span><button id="reset">Reset to sample</button></div></div>
 
+<script src="model.js"></script>
 <script>
 {
+const M=window.BranchlineModel;
 const K='branchline-v1';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -232,42 +327,56 @@ const diff=s=>Math.round((parse(s)-parse(T))/864e5);
 const MS=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 const ML=['January','February','March','April','May','June','July','August','September','October','November','December'];
 const calm=matchMedia('(prefers-reduced-motion: reduce)');
-const mk=(title,pri=4,due='',desc='',kids=[],done=false)=>({id:uid(),title,pri,due,desc,kids,done,shut:false});
+const mk=(title,pri=4,due='',desc='',kids=[],done=false,x={})=>({id:uid(),title,pri,due,desc,kids,done,shut:false,pillar:'',stage:'',pick:'',...x});
+const WK=M.weekOf(T),LWK=M.addDays(WK,-7);
 
-function sample(){return{hide:false,goals:[
- mk('2026 best-of carousel',1,plus(-3),'Top 10 frames of the year for Instagram, 4:5 crops, one cohesive grade.',[
+function sample(){return{hide:false,view:'tree',goals:[
+ mk('2026 best-of carousel',1,plus(-3),'Top 10 frames of the year, 4:5 crops, one cohesive grade.',[
   mk('Cull archive to top 50',2,'','',[],true),
-  mk('Grade final 10',1,plus(1),'',[mk('Match skin tones across set',2,'','',[],true),mk('Export 4:5 crops',3)]),
-  mk('Write captions and story for each frame',3)]),
+  mk('Grade final 10',1,plus(1),'',[],false,{stage:'edited',pick:WK}),
+  mk('Write carousel caption',3,'','',[],false,{stage:'idea'})],false,{pillar:'portfolio'}),
+ mk('Pin three "book me" posts',1,plus(2),'Three pinned posts that say what I shoot and how to book me. Link in bio to the contact page.',[],false,{pillar:'portfolio',stage:'idea'}),
+ mk('Ridge-line hike series (6 posts)',2,plus(5),'One big hike, one carousel plus follow-ups.',[
+  mk('Gear flat-lay',3,'','',[],true,{stage:'posted',pick:LWK}),
+  mk('Summit sunrise carousel',1,plus(2),'',[],false,{stage:'scheduled',pick:WK}),
+  mk('Trail details reel',3,'','',[],false,{stage:'edited',pick:LWK}),
+  mk('Camp at night',3,'','',[],false,{stage:'idea'})],false,{pillar:'adventure'}),
  mk('Golden hour portrait series',2,plus(9),'Six portraits, warm backlight, 85mm. Aim for consistent rim light.',[
   mk('Book three models',2,'','',[],true),
   mk('Scout locations',2,plus(4),'',[mk('Old quarry at sunset',3),mk('Rooftop on 5th',3,'','',[],true)]),
   mk('Shoot day',1,plus(8),'Reflector, 85mm, ND filter, spare batteries.'),
-  mk('Edit and publish',3)]),
- mk('YouTube: my editing workflow',2,plus(24),'',[
-  mk('Script outline',2),mk('Record screen capture',3),mk('B-roll of desk setup',4),mk('Design thumbnail',3)]),
+  mk('Portrait 1 of 6',2,'','',[],false,{stage:'captioned',pick:WK}),
+  mk('Portraits 2 to 6',3,'','',[],false,{stage:'idea'})],false,{pillar:'portfolio'}),
+ mk('Bikepacking overnighter',3,plus(20),'Gravel loop, wild camp, sunrise ride out.',[
+  mk('Plan route',3,'','',[],true),
+  mk('Ride and shoot',2,plus(18)),
+  mk('Highlights carousel',3,'','',[],false,{stage:'idea'})],false,{pillar:'adventure'}),
  mk('Street zine, volume 1',3,plus(46),'24 pages, risograph, 100 copies.',[
-  mk('Sequence 24 images',2),mk('Layout and typography',3),mk('Print proof',3),mk('Launch post and pre-orders',2)]),
- mk('New-moon astro timelapse',2,plus(75),'',[mk('Check moon calendar',4,'','',[],true),mk('Test intervalometer settings',3)]),
+  mk('Sequence 24 images',2),mk('Layout and typography',3),mk('Print proof',3),mk('Launch post and pre-orders',2,'','',[],false,{stage:'idea'})],false,{pillar:'portfolio'}),
+ mk('New-moon astro timelapse',2,plus(75),'',[mk('Check moon calendar',4,'','',[],true),mk('Test intervalometer settings',3)],false,{pillar:'adventure'}),
  mk('Sell the old 24-70',4,'','Clean, photograph, list.')
 ]}}
 
 let S=null;
 try{S=JSON.parse(localStorage.getItem(K))}catch(e){}
 if(!S||!Array.isArray(S.goals))S=sample();
+S.goals.forEach(M.migrate);if(!['tree','week','pipe'].includes(S.view))S.view='tree';
 const save=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}};
 
 let q='',sel=null,fresh=new Set(),hist=[];
-const pris=new Set();
+const pris=new Set(),pils=new Set();
 
 function find(id,list=S.goals,parent=null){for(const x of list){if(x.id===id)return{n:x,list,parent};const r=find(id,x.kids,x);if(r)return r}return null}
 function path(id,list=S.goals,acc=[]){for(const x of list){if(x.id===id)return acc;const r=path(id,x.kids,[...acc,x]);if(r)return r}return null}
 function cnt(n){let t=0,d=0;for(const k of n.kids){t++;if(k.done)d++;const c=cnt(k);t+=c.t;d+=c.d}return{t,d}}
 function all(list=S.goals,out=[]){for(const x of list){out.push(x);all(x.kids,out)}return out}
 const setDone=(n,v)=>{n.done=v;if(v)n.kids.forEach(k=>setDone(k,v))};
-const filt=()=>!!q||pris.size>0;
-const selfMatch=n=>(!q||(n.title+' '+n.desc).toLowerCase().includes(q))&&(!pris.size||pris.has(+n.pri));
-const show=n=>!(S.hide&&n.done)&&(selfMatch(n)||n.kids.some(show));
+const filt=()=>!!q||pris.size>0||pils.size>0;
+const selfMatch=(n,ps=[])=>(!q||(n.title+' '+n.desc).toLowerCase().includes(q))&&(!pris.size||pris.has(+n.pri))&&(!pils.size||pils.has(M.pillarOf(n,ps)));
+const show=(n,ps=[])=>!(S.hide&&n.done)&&(selfMatch(n,ps)||n.kids.some(k=>show(k,[...ps,n])));
+const pathText=ps=>ps.length?'in '+ps.map(p=>p.title).join(' › '):'';
+const pill=p=>p?`<span class="pl ${p}">${M.PILLAR_NAMES[p]}</span>`:'';
+const stageChip=n=>{if(!n.stage)return'';const i=M.STAGES.indexOf(n.stage);return`<span class="sg ${n.stage}"><i>${M.STAGES.map((_,j)=>`<u class="${j<=i?'on':''}"></u>`).join('')}</i>${M.STAGE_NAMES[n.stage]}</span>`};
 
 function chip(n,goal){
  if(!n.due)return'';
@@ -285,8 +394,8 @@ function chip(n,goal){
 const chev='<svg viewBox="0 0 20 20"><path d="M5 8l5 5 5-5"/></svg>';
 const tick='<svg viewBox="0 0 20 20"><path d="M5 10.5l3.2 3.2L15 7"/></svg>';
 
-function node(n,goal,delay){
- const kids=n.kids.filter(show);
+function node(n,goal,delay,ps=[]){
+ const kids=n.kids.filter(k=>show(k,[...ps,n]));
  const open=kids.length&&(!n.shut||filt());
  const {t,d}=cnt(n);
  const isNew=fresh.has(n.id);
@@ -294,15 +403,24 @@ function node(n,goal,delay){
  let pin='';
  if(goal){const pd=n.due?parse(n.due):null;pin=`<div class="pin">${n.done?'<b>✓</b>':pd?`<b>${pd.getDate()}</b><span>${MS[pd.getMonth()]}</span>`:'<b>·</b><span>later</span>'}</div>`}
  const ring=t?`<span class="pr${d===t?' full':''}"><svg class="rg" viewBox="0 0 20 20"><circle cx="10" cy="10" r="8"/><circle class="f" cx="10" cy="10" r="8" style="stroke-dashoffset:${(50.27*(1-d/t)).toFixed(2)}"/></svg>${d}/${t}</span>`:'';
- const meta=chip(n,goal)+ring+(n.desc&&sel!==n.id?'<span class="nt">notes</span>':'');
- const xp=sel===n.id?`<div class="xp">${n.desc?`<p>${esc(n.desc)}</p>`:''}<div class="acts"><button class="add" data-a="add">+ Subtask</button><button data-a="edit">Edit</button><button class="del" data-a="del">Delete</button></div></div>`:'';
+ const meta=(n.pick===WK?'<span class="pk">★ This week</span>':'')+pill(n.pillar)+stageChip(n)+chip(n,goal)+ring+(n.desc&&sel!==n.id?'<span class="nt">notes</span>':'');
+ const xp=sel===n.id?`<div class="xp">${n.desc?`<p>${esc(n.desc)}</p>`:''}<div class="acts"><button class="add" data-a="add">+ Subtask</button>${n.stage!=='posted'?`<button class="stp" data-a="step">${n.stage?'Mark '+M.STAGE_NAMES[M.STAGES[M.STAGES.indexOf(n.stage)+1]]:'Start as content idea'}</button>`:''}${n.done&&n.pick!==WK?'':`<button class="pick" data-a="pick" aria-pressed="${n.pick===WK}">${n.pick===WK?'★ Picked this week':'☆ Pick this week'}</button>`}<button data-a="edit">Edit</button><button class="del" data-a="del">Delete</button></div></div>`:'';
  let step=delay;
- const kh=open?`<ul class="kids">${kids.map((k,j)=>node(k,false,delay+140+j*70)).join('')}</ul>`:'';
+ const kh=open?`<ul class="kids">${kids.map((k,j)=>node(k,false,delay+140+j*70,[...ps,n])).join('')}</ul>`:'';
  return`<li class="nd p${+n.pri||4}${goal?' goal':''}${n.done?' done':''}${late?' late':''}${isNew?' new':''}${sel===n.id?' sel':''}" data-id="${esc(n.id)}" style="--d:${Math.min(step,1600)}ms">${pin}<div class="row"><button class="chk" data-a="done" aria-label="${n.done?'Mark incomplete':'Complete'}: ${esc(n.title)}">${tick}</button><button class="bd" data-a="sel" aria-expanded="${sel===n.id}"><span class="t">${esc(n.title)}</span><span class="mt">${meta}</span></button>${kids.length?`${n.shut&&!filt()?`<span class="cn">${kids.length}</span>`:''}<button class="tg${n.shut&&!filt()?' shut':''}" data-a="tog" aria-label="${n.shut?'Expand':'Collapse'} subtasks">${chev}</button>`:''}</div>${xp}${kh}</li>`;
 }
 
 function render(){
- const gs=S.goals.filter(show).slice().sort((a,b)=>(a.due||'9999')<(b.due||'9999')?-1:(a.due||'9999')>(b.due||'9999')?1:0);
+ document.querySelectorAll('.views [data-v]').forEach(b=>b.setAttribute('aria-selected',b.dataset.v===S.view));
+ ['tree','week','pipe'].forEach(v=>{$('#v-'+v).hidden=v!==S.view;document.body.classList.toggle('body-'+v,v===S.view)});
+ $('#hide').closest('.sw').style.display=S.view==='tree'?'':'none';
+ const wp=M.picks(S.goals,WK);$('#wkc').textContent=wp.filter(x=>!x.n.done).length||'';
+ if(S.view==='week'){renderWeek();fresh.clear();stats();return}
+ if(S.view==='pipe'){renderPipe();fresh.clear();stats();return}
+ renderTree();
+}
+function renderTree(){
+ const gs=S.goals.filter(g=>show(g)).slice().sort((a,b)=>(a.due||'9999')<(b.due||'9999')?-1:(a.due||'9999')>(b.due||'9999')?1:0);
  const tm=T.slice(0,7),now=parse(T);
  const nowHtml=`<li class="now">Today · ${['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][now.getDay()]} ${now.getDate()} ${MS[now.getMonth()]}</li>`;
  let out=[],last='',placed=false,gi=0;
@@ -330,10 +448,80 @@ function stats(){
  const late=a.filter(n=>n.due&&!n.done&&diff(n.due)<0).length;
  const nx=S.goals.filter(g=>!g.done&&g.due&&g.due>=T).sort((x,y)=>x.due<y.due?-1:1)[0];
  const nd=nx?diff(nx.due):0;
- $('#stats').innerHTML=`<span><b>${dn}</b>of ${a.length} done</span>${nx?`<span>Next: ${esc(nx.title)} · ${nd===0?'today':nd===1?'tomorrow':'in '+nd+' days'}</span>`:''}${late?`<span class="od">${late} overdue</span>`:''}`;
+ $('#stats').innerHTML=`<span><b>${dn}</b>of ${a.length} done</span>${nx?`<span>Next: ${esc(nx.title)} · ${nd===0?'today':nd===1?'tomorrow':'in '+nd+' days'}</span>`:''}<span>This week: ${M.picks(S.goals,WK).filter(x=>x.n.stage==='posted').length} of ${M.PICKS_PER_WEEK} posted</span>${late?`<span class="od">${late} overdue</span>`:''}`;
  $('#bar').style.width=(a.length?dn/a.length*100:0)+'%';
 }
 
+function fmtDay(s){const d=M.parse(s);return['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][d.getDay()]+' '+d.getDate()+' '+MS[d.getMonth()]}
+function mixHtml(items,label){
+ const m=M.mix(items);if(m.share===null)return'';
+ const pct=Math.round(m.share*100);
+ return`<div class="mix"><span><b style="color:var(--ink)">${label}</b></span><span class="k" style="--c:var(--port)">Portfolio ${m.portfolio}</span><div class="mixbar" title="Target: 60% portfolio"><i style="width:${pct}%"></i><em></em></div><span class="k" style="--c:var(--adv)">Adventure ${m.adventure}</span><span>${pct}% portfolio · aim for 60%</span></div>`;
+}
+function renderWeek(){
+ const wp=M.picks(S.goals,WK).filter(x=>selfMatch(x.n,x.parents));
+ const full=M.picks(S.goals,WK).length>=M.PICKS_PER_WEEK;
+ const slots=[];
+ for(let i=0;i<M.PICKS_PER_WEEK;i++){
+  const x=wp[i];
+  if(!x){slots.push(`<div class="slot empty" style="--d:${i*90}ms"><b>${i+1}</b>Pick ${i?'another':'one'} from the list below</div>`);continue}
+  const {n,parents}=x,pl=M.pillarOf(n,parents),si=M.STAGES.indexOf(n.stage),nx=M.STAGES[si+1];
+  slots.push(`<div class="slot ${pl} ${n.stage}" data-id="${esc(n.id)}" style="--d:${i*90}ms">
+   <div class="mt">${pill(pl)}${chip(n,false)}</div>
+   <div class="st">${esc(n.title)}</div><div class="in">${esc(pathText(parents))}</div>
+   <div><div class="slab"><span>${n.stage?M.STAGE_NAMES[n.stage]:'Not started'}</span><span>${Math.max(si+1,0)}/5</span></div>
+   <div class="stepper">${M.STAGES.map((s,j)=>`<span class="${j<=si?'on':''}" title="${M.STAGE_NAMES[s]}"></span>`).join('')}</div></div>
+   <div class="sacts"><button class="go" data-a="step" ${n.stage==='posted'?'disabled':''}>${n.stage==='posted'?'✓ Posted':'Mark '+M.STAGE_NAMES[nx||'idea']}</button>${n.stage&&n.stage!=='idea'?'<button data-a="back" aria-label="Back one stage">↩</button>':''}<button data-a="pick" aria-label="Unpick">✕</button></div>
+  </div>`);
+ }
+ const sg=M.suggestions(S.goals,T,8).filter(x=>selfMatch(x.n,x.parents));
+ const W={portfolio:'Portfolio',ready:'Ready',timely:'Timely'};
+ const sug=sg.length?sg.map((x,i)=>`<li data-id="${esc(x.n.id)}" style="animation:rise .4s ${i*50}ms both"><span class="sc" title="Score ${x.score} of 3">${[0,1,2].map(j=>`<u class="${j<x.score?'on':''}"></u>`).join('')}</span><span class="tx"><b>${esc(x.n.title)}</b><span>${pill(M.pillarOf(x.n,x.parents))} ${[x.n.stage?M.STAGE_NAMES[x.n.stage]:'',esc(pathText(x.parents))].filter(Boolean).join(' · ')}</span></span><span class="why">${x.reasons.map(r=>`<em>${W[r]}</em>`).join('')}</span><button data-a="pick" ${full?'disabled':''}>Pick</button></li>`).join(''):'<li class="none">Nothing waiting. Give a task a stage (start with Idea) and it shows up here.</li>';
+ const lp=M.picks(S.goals,LWK),lpd=lp.filter(x=>x.n.stage==='posted'),left=lp.filter(x=>x.n.stage!=='posted'&&!x.n.done);
+ const rv=lp.length?`<div class="rv"><p><b>Last week you posted ${lpd.length} of ${lp.length}.</b> ${lpd.map(x=>esc(x.n.title)).join(', ')}</p>${left.length?`<p>Still open: ${left.map(x=>`${esc(x.n.title)} (${x.n.stage?M.STAGE_NAMES[x.n.stage]:'not started'})`).join(', ')}</p><div class="acts"><button data-a="carry" ${full?'disabled':''}>Carry ${left.length>1?'them':'it'} over to this week</button></div>`:'<p>Nothing left over. Nice.</p>'}</div>`:'';
+ const allPosted=[];M.walk(S.goals,(n,parents)=>{if(n.stage==='posted')allPosted.push({n,parents})});
+ $('#v-week').innerHTML=`<div class="wk">
+  <h2>Week of ${fmtDay(WK)}</h2>
+  <p class="lede">Three posts, no more. Move each one through Idea → Edited → Captioned → Scheduled → Posted. If it's edited, it's good enough.</p>
+  <div class="slots">${slots.join('')}</div>
+  ${mixHtml(M.picks(S.goals,WK),'This week')}${mixHtml(allPosted,'Everything posted')}
+  <h3>Suggestions <small>Scored on portfolio value, readiness and timing</small></h3>
+  <ul class="sug">${sug}</ul>
+  ${rv?`<h3>Weekly review <small>${fmtDay(LWK)} to ${fmtDay(M.addDays(LWK,6))}</small></h3>${rv}`:''}
+ </div>`;
+}
+function renderPipe(){
+ const cols=M.pipeline(S.goals);
+ $('#v-pipe').innerHTML=`<div class="pp"><h2>Pipeline</h2><p class="lede">Batch by stage, not by post: clear one column at a time. Use ‹ and › to move a post.</p><div class="cols">${M.STAGES.map((s,ci)=>{
+  const items=cols[s].filter(x=>selfMatch(x.n,x.parents));
+  return`<div class="col"><h4>${M.STAGE_NAMES[s]}<span>${items.length}</span></h4>${items.map((x,i)=>`<div class="cd ${M.pillarOf(x.n,x.parents)}" data-id="${esc(x.n.id)}" style="--d:${ci*60+i*40}ms"><b>${esc(x.n.title)}</b><span>${esc(pathText(x.parents))}</span><nav><button data-a="back" aria-label="Back one stage" ${ci===0?'disabled':''}>‹</button>${x.n.pick===WK?'<em title="Picked this week">★ Picked</em>':''}<button data-a="step" aria-label="Forward one stage" ${ci===4?'disabled':''}>›</button></nav></div>`).join('')}</div>`}).join('')}</div></div>`;
+}
+function stepTask(id,dir){
+ const r=find(id);if(!r)return;snap();
+ const was=r.n.done,st=M.step(r.n,dir);
+ if(was&&!r.n.done)path(id).forEach(a=>a.done=false);
+ save();render();
+ toast(st==='posted'?'Posted: '+r.n.title:r.n.title+' → '+M.STAGE_NAMES[st],true);
+ if(st==='posted'){const el=document.querySelector(`[data-id="${CSS.escape(id)}"]`);if(el)burst(el,'#1f8a52',16)}
+}
+function pickTask(id){
+ const r=find(id);if(!r)return;
+ if(r.n.pick===WK){snap();r.n.pick='';save();render();toast('Unpicked: '+r.n.title,true);return}
+ if(M.picks(S.goals,WK).length>=M.PICKS_PER_WEEK)return toast('Three a week is the limit. Unpick one first.');
+ snap();r.n.pick=WK;save();render();toast('Picked for this week: '+r.n.title,true);
+}
+function carryOver(){
+ const left=M.picks(S.goals,LWK).filter(x=>x.n.stage!=='posted'&&!x.n.done);
+ let room=M.PICKS_PER_WEEK-M.picks(S.goals,WK).length,moved=0;
+ snap();for(const x of left){if(room<=0)break;x.n.pick=WK;room--;moved++}
+ save();render();toast(moved?`Carried over ${moved}`:'No room this week',!!moved);
+}
+for(const v of ['week','pipe'])$('#v-'+v).addEventListener('click',e=>{
+ const b=e.target.closest('[data-a]');if(!b)return;
+ if(b.dataset.a==='carry')return carryOver();
+ const id=b.closest('[data-id]')?.dataset.id;if(!id)return;
+ ({step:()=>stepTask(id,1),back:()=>stepTask(id,-1),pick:()=>pickTask(id)})[b.dataset.a]?.();
+});
 function snap(){hist.push(JSON.stringify(S.goals));if(hist.length>40)hist.shift()}
 function undo(){if(!hist.length)return toast('Nothing to undo');S.goals=JSON.parse(hist.pop());save();render();toast('Undone')}
 let tt;
@@ -385,7 +573,7 @@ $('#tree').addEventListener('click',e=>{
  const b=e.target.closest('[data-a]');if(!b)return;
  const li=b.closest('.nd');if(!li)return;
  const id=li.dataset.id;
- ({done:()=>complete(id,li,b),sel:()=>{sel=sel===id?null:id;render()},tog:()=>toggle(id,li),add:()=>sheet('add',id),edit:()=>sheet('edit',id),del:()=>del(id)})[b.dataset.a]();
+ ({done:()=>complete(id,li,b),sel:()=>{sel=sel===id?null:id;render()},tog:()=>toggle(id,li),add:()=>sheet('add',id),edit:()=>sheet('edit',id),del:()=>del(id),step:()=>stepTask(id,1),pick:()=>pickTask(id)})[b.dataset.a]();
 });
 
 /* sheet */
@@ -401,6 +589,9 @@ function sheet(m,id){
  $('#fdue').value=m==='edit'?n.due:(m==='goal'?plus(14):'');
  const p=m==='edit'?n.pri:m==='add'?n.pri:3;
  document.querySelectorAll('[name=pri]').forEach(r=>r.checked=+r.value===+p);
+ const pl=m==='edit'?n.pillar:'';
+ document.querySelectorAll('[name=pil]').forEach(r=>r.checked=r.value===pl);
+ $('#fst').value=m==='edit'?n.stage:(m==='add'&&n&&n.pillar||m==='add'&&n&&n.stage?'idea':'');
  $('#frm').style.display=m==='edit'?'':'none';
  $('#fok').textContent=m==='edit'?'Save':'Add';
  dlg.showModal();setTimeout(()=>$('#ft').focus(),60);
@@ -410,9 +601,10 @@ $('#fm').addEventListener('submit',e=>{
  const title=$('#ft').value.trim();if(!title)return;
  const pri=+(document.querySelector('[name=pri]:checked')||{value:4}).value;
  const desc=$('#fd').value.trim(),due=$('#fdue').value;
+ const pillar=(document.querySelector('[name=pil]:checked')||{value:''}).value,stage=$('#fst').value;
  snap();let nid;
- if(mode==='edit'){Object.assign(find(target).n,{title,desc,due,pri});nid=target}
- else{const n=mk(title,pri,due,desc);nid=n.id;fresh.add(nid);
+ if(mode==='edit'){const t=find(target).n;Object.assign(t,{title,desc,due,pri,pillar,stage});if(stage==='posted')t.done=true;nid=target}
+ else{const n=mk(title,pri,due,desc,[],stage==='posted',{pillar,stage});nid=n.id;fresh.add(nid);
   if(mode==='goal')S.goals.push(n);else{const p=find(target).n;p.kids.push(n);p.shut=false;if(p.done)path(nid)?.forEach(a=>a.done=false)}
   if(S.hide&&false);}
  if(mode!=='edit'){const pa=path(nid)||[];pa.forEach(a=>{a.done=false})}
@@ -428,17 +620,21 @@ dlg.addEventListener('click',e=>{if(e.target===dlg)dlg.close()});
 /* toolbar */
 const P=[[1,'var(--p1)'],[2,'var(--p2)'],[3,'var(--p3)'],[4,'var(--p4)']];
 $('#chips').innerHTML=P.map(([p,c])=>`<button class="chip" data-p="${p}" style="--c:${c}" aria-pressed="false" aria-label="Priority ${p}"><i></i>P${p}</button>`).join('');
+$('#pills').innerHTML=M.PILLARS.map(p=>`<button class="chip pchip${p==='adventure'?' adv':''}" data-l="${p}" aria-pressed="false"><i></i>${M.PILLAR_NAMES[p]}</button>`).join('');
+$('#pills').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;const p=b.dataset.l;pils.has(p)?pils.delete(p):pils.add(p);b.setAttribute('aria-pressed',pils.has(p));render()});
+document.querySelector('.views').addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(!b||b.dataset.v===S.view)return;S.view=b.dataset.v;sel=null;save();if(S.view==='tree')S.goals.forEach(g=>fresh.add(g.id));render()});
 $('#chips').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;const p=+b.dataset.p;pris.has(p)?pris.delete(p):pris.add(p);b.setAttribute('aria-pressed',pris.has(p));render()});
 $('#q').addEventListener('input',e=>{q=e.target.value.trim().toLowerCase();render()});
 $('#hide').checked=!!S.hide;
 $('#hide').addEventListener('change',e=>{S.hide=e.target.checked;save();S.goals.forEach(g=>fresh.add(g.id));render()});
 $('#newg').onclick=()=>sheet('goal');
 $('#tu').onclick=()=>{$('#toast').classList.remove('on');undo()};
-$('#reset').onclick=()=>{snap();const h=S.hide;S=sample();S.hide=h;all().forEach(n=>fresh.add(n.id));save();render();toast('Sample restored',true)};
+$('#reset').onclick=()=>{snap();const h=S.hide,v=S.view;S=sample();S.hide=h;S.view=v;all().forEach(n=>fresh.add(n.id));save();render();toast('Sample restored',true)};
 document.addEventListener('keydown',e=>{
  if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'&&!/INPUT|TEXTAREA/.test(e.target.tagName)){e.preventDefault();undo();return}
  if(/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)||dlg.open||e.ctrlKey||e.metaKey||e.altKey)return;
  if(e.key==='n'){e.preventDefault();sheet('goal')}
+ else if(['1','2','3'].includes(e.key)){document.querySelector(`.views [data-v="${['tree','week','pipe'][+e.key-1]}"]`).click()}
  else if(e.key==='/'){e.preventDefault();$('#q').focus()}
  else if(e.key==='h'){$('#hide').click()}
  else if(e.key==='Escape'&&sel){sel=null;render()}

@@ -24,6 +24,7 @@ async function capture(shot) {
     // In-memory partition: every shot starts from the built-in sample data.
     webPreferences: { contextIsolation: true, sandbox: true, partition: 'shot-' + shot.name },
   });
+  win.webContents.on('console-message', e => { if (e.level === 'error' || e.level === 'warning') console.error(`[${shot.name}] page ${e.level}: ${e.message}`); });
   await win.loadFile(path.join(root, 'src', 'index.html'));
   await win.webContents.executeJavaScript('document.fonts.ready.then(()=>1)');
   if (shot.run) await win.webContents.executeJavaScript(`(async()=>{${shot.run}})()`);

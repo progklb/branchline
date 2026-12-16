@@ -2,14 +2,15 @@
 
 A content roadmap shaped like a tree. A film-strip timeline runs down the page, goals branch off it at their due dates, and subtasks grow out of goals. Built for planning photography and adventure content.
 
-- **Roadmap:** goals on a timeline, nested subtasks, priorities, notes, search and filters.
-- **Pillars:** tag work as *Portfolio* or *Adventure* and keep an eye on the mix.
-- **Pipeline:** move each post through Idea → Edited → Captioned → Scheduled → Posted.
-- **This week:** pick three posts a week, with scored suggestions and a weekly review.
+- **Backlog:** park every idea without a date, rank it by dragging or by score, and schedule it when you're ready.
+- **Roadmap:** scheduled goals on a timeline, with nested subtasks, priorities, notes, links and reference images.
+- **Templates:** start a hike, portrait shoot, zine or photo book from a ready-made plan, or save your own.
+- **Pillars and pipeline:** tag work as *Portfolio* or *Adventure*, and move each post through Idea → Edited → Captioned → Scheduled → Posted.
+- **This week:** pick 1 to 3 posts a week, with scored suggestions and a weekly review.
 
-| This week | Roadmap |
+| Backlog | This week |
 | --- | --- |
-| ![This week](docs/screenshots/this-week.png) | ![Roadmap](docs/screenshots/roadmap-light.png) |
+| ![Backlog](docs/screenshots/backlog.png) | ![This week](docs/screenshots/this-week.png) |
 
 ## Installing
 

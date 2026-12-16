@@ -22,11 +22,12 @@ async function capture(shot) {
     width: shot.width || 1100, height: shot.height || 900, show: true, x: 0, y: 0,
     backgroundColor: shot.theme === 'dark' ? '#141215' : '#faf8f5',
     // In-memory partition: every shot starts from the built-in sample data.
-    webPreferences: { contextIsolation: true, sandbox: true, partition: 'shot-' + shot.name },
+    webPreferences: { contextIsolation: true, sandbox: true, partition: 'shot-' + shot.name, preload: path.join(root, 'preload.js') },
   });
   win.webContents.on('console-message', e => { if (e.level === 'error' || e.level === 'warning') console.error(`[${shot.name}] page ${e.level}: ${e.message}`); });
   await win.loadFile(path.join(root, 'src', 'index.html'));
   await win.webContents.executeJavaScript('document.fonts.ready.then(()=>1)');
+  if (!shot.skipWelcome) await win.webContents.executeJavaScript(`document.querySelector('#welcome[open] #wex')?.click(); 1`);
   if (shot.run) await win.webContents.executeJavaScript(`(async()=>{${shot.run}})()`);
   await wait(shot.settle || 2200);
   const img = await win.webContents.capturePage();

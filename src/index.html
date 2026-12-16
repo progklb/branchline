@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Branchline roadmap</title>
+<title>Branchline</title>
 <meta name="claude:search" content="Branchline is an interactive roadmap to-do app shaped like a tree. A film-strip timeline runs down the page as the trunk, goals branch off it at their due dates, and subtasks grow out of goals as nested branches. People add, edit, complete and collapse tasks with priorities, notes, search, filters and a hide-completed switch, similar to Todoist laid out as a timeline tree.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;800&display=swap" rel="stylesheet">
@@ -15,7 +15,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Archivo,system
 button,input,textarea{font:inherit;color:inherit}
 button{cursor:pointer}
 :focus-visible{outline:2px solid var(--p3);outline-offset:2px}
-.wrap{max-width:900px;margin:0 auto;padding:0 16px}
+.wrap{max-width:1040px;margin:0 auto;padding:0 16px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -31,10 +31,16 @@ h1{font-size:clamp(32px,7vw,48px);line-height:1.05;margin:0;font-weight:800;lett
 .bar i{display:block;height:100%;width:0;background:#fff;border-radius:3px;transition:width .8s cubic-bezier(.2,.8,.2,1)}
 .od{background:#fff;color:var(--band);padding:1px 8px;border-radius:99px;font-weight:600;font-size:13px}
 </style>
+<style>
+header .wrap{position:relative}
+.clr{position:absolute;right:16px;top:0;height:34px;border:1px solid rgba(255,255,255,.55);background:rgba(255,255,255,.12);color:#fff;border-radius:10px;padding:0 12px;font-size:13px;font-weight:600}
+.clr:hover{background:rgba(255,255,255,.22)}
+</style>
 <header>
   <div class="wrap">
+    <button class="clr" id="clr" hidden title="Remove the example tasks you haven't changed">Clear examples</button>
     <h1>Branchline</h1>
-    <p class="sub">Content roadmap. Goals branch off the timeline; pick three a week and ship them.</p>
+    <p class="sub">Content roadmap. Park ideas in the backlog, schedule them, then pick a few a week and ship them.</p>
     <div class="stats" id="stats"></div>
     <div class="bar"><i id="bar"></i></div>
   </div>
@@ -61,18 +67,51 @@ h1{font-size:clamp(32px,7vw,48px);line-height:1.05;margin:0;font-weight:800;lett
 .pchip{--c:var(--port)}.pchip.adv{--c:var(--adv)}
 .new-g{height:44px;border:0;border-radius:12px;background:var(--ink);color:var(--bg);font-weight:600;padding:0 16px;margin-left:auto}
 </style>
+<style>
+.tools .wrap{flex-wrap:nowrap}
+.views{display:flex;gap:2px;padding:3px;border-radius:14px;background:color-mix(in srgb,var(--ink) 7%,transparent);flex:none}
+.views button{height:38px;border:0;border-radius:11px;background:none;padding:0 12px;font-weight:600;font-size:14px;color:var(--mute);transition:background .2s,color .2s;white-space:nowrap}
+.views button[aria-selected=true]{background:var(--card);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.views b{display:inline-grid;place-items:center;min-width:20px;height:20px;border-radius:10px;background:color-mix(in srgb,var(--ink) 14%,transparent);color:var(--ink);font-size:12px;margin-left:6px;padding:0 5px}
+.views b.hot{background:var(--acc);color:#fff}
+.views b:empty{display:none}
+#q{flex:1 1 120px;min-width:90px}
+.fwrap{position:relative;flex:none}
+.fbtn{height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card);font-weight:600;font-size:14px;padding:0 14px;display:flex;align-items:center;gap:6px}
+.fbtn svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round}
+.fbtn b{min-width:20px;height:20px;border-radius:10px;background:var(--acc);color:#fff;font-size:12px;display:inline-grid;place-items:center;padding:0 5px}
+.fbtn b:empty{display:none}
+.fpanel{position:absolute;right:0;top:calc(100% + 8px);width:300px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;box-shadow:0 20px 50px -20px rgba(0,0,0,.45);z-index:20;display:grid;gap:12px;animation:open .2s}
+.fpanel[hidden]{display:none}
+.fpanel h5{margin:0 0 6px;font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--mute)}
+.fpanel .chips{flex-wrap:wrap}
+.fpanel .chip{height:38px;padding:0 10px}
+.fpanel .sw{height:auto;padding:0}
+.fpanel .fx{justify-self:start;border:0;background:none;color:var(--mute);text-decoration:underline;font-size:13px;padding:4px 0}
+.chip{--c:var(--p4)}
+.pchip{--c:var(--port)}.pchip.adv{--c:var(--adv)}
+.new-g{flex:none;margin-left:0;white-space:nowrap}
+@media(max-width:760px){.tools .wrap{flex-wrap:wrap}}
+</style>
 <div class="tools">
   <div class="wrap">
     <div class="views" role="tablist" aria-label="View">
+      <button role="tab" data-v="backlog" aria-selected="false">Backlog<b id="blc"></b></button>
       <button role="tab" data-v="tree" aria-selected="true">Roadmap</button>
-      <button role="tab" data-v="week" aria-selected="false">This week<b id="wkc"></b></button>
+      <button role="tab" data-v="week" aria-selected="false">This week<b id="wkc" class="hot"></b></button>
       <button role="tab" data-v="pipe" aria-selected="false">Pipeline</button>
     </div>
     <input id="q" type="search" placeholder="Search  ( / )" aria-label="Search tasks">
-    <div class="chips" id="pills" role="group" aria-label="Filter by pillar"></div>
-    <div class="chips" id="chips" role="group" aria-label="Filter by priority"></div>
-    <label class="sw"><input type="checkbox" id="hide"> Hide done</label>
-    <button class="new-g" id="newg">+ New goal</button>
+    <div class="fwrap">
+      <button class="fbtn" id="fbtn" aria-expanded="false" aria-controls="fpanel"><svg viewBox="0 0 20 20"><path d="M3 5h14M6 10h8M9 15h2"/></svg>Filters<b id="fcount"></b></button>
+      <div class="fpanel" id="fpanel" hidden>
+        <div><h5>Pillar</h5><div class="chips" id="pills" role="group" aria-label="Filter by pillar"></div></div>
+        <div><h5>Priority</h5><div class="chips" id="chips" role="group" aria-label="Filter by priority"></div></div>
+        <label class="sw"><input type="checkbox" id="hide"> Hide done</label>
+        <button class="fx" id="fclear">Clear filters</button>
+      </div>
+    </div>
+    <button class="new-g" id="newg">+ New</button>
   </div>
 </div>
 
@@ -94,8 +133,8 @@ main{padding:26px 0 120px}
 </style>
 <main>
   <div class="wrap">
+    <section id="v-backlog" hidden></section>
     <section id="v-tree">
-      <p class="demo">Sample roadmap to start with. Your changes are saved on this computer.</p>
       <ol class="tl" id="tree" aria-label="Roadmap timeline"></ol>
     </section>
     <section id="v-week" hidden></section>
@@ -177,7 +216,6 @@ main{padding:26px 0 120px}
 .pt{position:fixed;width:7px;height:7px;border-radius:2px;pointer-events:none;z-index:50}
 @media(max-width:520px){.tl{padding-left:58px}.tl::before{left:10px;width:18px}.tl::after{left:15px}.pin{left:-60px;width:50px}.mo::before{left:-50px}.now::before{left:-52px}.demo{margin-left:58px}.kids{margin-left:12px;padding-left:18px}.kids>.nd::before,.kids>.nd:not(:last-child)::after{left:-18px;width:14px}.goal>.kids{margin-left:16px}}
 </style>
-
 <style>
 .pl{display:inline-flex;align-items:center;gap:4px;font-weight:600;font-size:12px;padding:1px 8px;border-radius:99px;color:var(--pc);background:color-mix(in srgb,var(--pc) 13%,transparent)}
 .pl.portfolio{--pc:var(--port)}.pl.adventure{--pc:var(--adv)}
@@ -242,10 +280,64 @@ main{padding:26px 0 120px}
 .cd nav{display:flex;justify-content:space-between;align-items:center;margin-top:4px}
 .cd nav button{width:34px;height:30px;border-radius:8px;border:1px solid var(--line);background:none;font-weight:700;color:var(--mute)}
 .cd nav button:disabled{visibility:hidden}
-.body-pipe .wrap{max-width:1240px}
 .cd nav em{white-space:nowrap;font-style:normal;font-size:12px;font-weight:700;color:var(--acc)}
 @media(max-width:720px){.slots{grid-template-columns:1fr}.slot{min-height:0}}
 </style>
+<style>
+/* rows: menu button, drag, refs */
+.more{flex:none;width:40px;height:40px;margin:-6px -4px -6px 0;border:0;background:none;border-radius:10px;color:var(--mute);display:grid;place-items:center}
+.more svg{width:18px;height:18px;fill:currentColor}
+.more:hover,.more[aria-expanded=true]{background:color-mix(in srgb,var(--ink) 8%,transparent);color:var(--ink)}
+.row[draggable=true]{cursor:grab}
+.row[draggable=true]:active{cursor:grabbing}
+.dragging>.row{opacity:.35}
+.drop-before>.row{box-shadow:0 -3px 0 var(--acc)}
+.drop-after>.row{box-shadow:0 3px 0 var(--acc)}
+.goal.drop-before>.row{box-shadow:0 -3px 0 var(--acc),0 1px 0 var(--line)}
+.goal.drop-after>.row{box-shadow:0 3px 0 var(--acc),0 1px 0 var(--line)}
+.th{display:inline-flex;gap:3px;vertical-align:middle}
+.th img{width:26px;height:26px;border-radius:5px;object-fit:cover;border:1px solid var(--line)}
+.lk{display:inline-flex;align-items:center;gap:3px}
+/* flyout menu */
+#menu{position:fixed;z-index:40;min-width:220px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:6px;box-shadow:0 20px 50px -18px rgba(0,0,0,.5);animation:open .15s}
+#menu button{display:flex;width:100%;align-items:center;gap:10px;height:38px;border:0;background:none;border-radius:9px;padding:0 10px;font-size:14px;text-align:left}
+#menu button:hover,#menu button:focus-visible{background:color-mix(in srgb,var(--ink) 7%,transparent);outline:none}
+#menu button i{width:18px;text-align:center;font-style:normal;color:var(--mute)}
+#menu hr{border:0;border-top:1px solid var(--line);margin:5px 4px}
+#menu .del{color:var(--acc)}#menu .del i{color:var(--acc)}
+/* backlog */
+.blh{display:flex;flex-wrap:wrap;align-items:flex-end;gap:10px 16px;margin-bottom:16px}
+.blh h2{font-size:26px;font-weight:800;margin:0;line-height:1.1}
+.blh p{color:var(--mute);margin:6px 0 0;max-width:62ch}
+.blh .acts{margin-left:auto}
+.blh .acts button{height:38px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:var(--card);font-size:14px;font-weight:600}
+.bl{list-style:none;margin:0;padding:0}
+.bl>.goal{margin-bottom:10px}
+.bl>.goal>.kids{margin-left:26px}
+.bsc{display:inline-flex;gap:2px;margin-right:2px}.bsc u{width:5px;height:12px;border-radius:2px;background:var(--branch)}.bsc u.on{background:var(--acc)}
+/* welcome */
+#welcome{width:min(560px,calc(100% - 20px))}
+#welcome .in{padding:26px;display:grid;gap:14px}
+#welcome h2{margin:0;font-size:28px;font-weight:800}
+#welcome p{margin:0;color:var(--mute)}
+#welcome .opts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:6px}
+#welcome .opts button{border:1px solid var(--line);background:var(--bg);border-radius:16px;padding:16px;text-align:left;display:grid;gap:4px}
+#welcome .opts button b{font-size:17px}
+#welcome .opts button span{font-size:13px;color:var(--mute)}
+#welcome .opts .ex{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 8%,var(--card))}
+/* week cadence */
+.cad{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--mute);margin-left:auto}
+.cad .seg{display:flex;gap:4px}
+.cad button{width:38px;height:34px;border-radius:9px;border:1px solid var(--line);background:var(--card);font-weight:700}
+.cad button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.wkh{display:flex;flex-wrap:wrap;align-items:flex-end;gap:10px}
+.slots{grid-template-columns:repeat(var(--n,3),minmax(0,1fr))}
+.slots.n1{max-width:420px}.slots.n2{max-width:700px}
+/* lightbox */
+#lb{position:fixed;inset:0;z-index:80;background:rgba(8,6,10,.85);display:grid;place-items:center;padding:30px;cursor:zoom-out;animation:open .2s}
+#lb img{max-width:100%;max-height:100%;border-radius:8px;box-shadow:0 20px 60px rgba(0,0,0,.6)}
+</style>
+
 <style>
 dialog{border:0;border-radius:20px;padding:0;width:min(520px,calc(100% - 20px));background:var(--card);color:var(--ink);box-shadow:0 30px 80px -20px rgba(0,0,0,.5)}
 dialog[open]{animation:sheet .35s cubic-bezier(.2,.9,.3,1.1)}
@@ -278,13 +370,44 @@ form select{font-size:16px;font-weight:400;border:1px solid var(--line);backgrou
 .foot{display:flex;gap:16px;flex-wrap:wrap;margin:40px 0 0 70px;font-size:13px;color:var(--mute)}
 .foot button{border:0;background:none;color:var(--mute);text-decoration:underline;padding:10px 0}
 </style>
+<style>
+dialog{overflow:hidden}
+dialog form{max-height:min(88vh,900px);overflow:auto}
+.tpl{display:flex;gap:8px;align-items:center}
+.tpl select{flex:1}
+.tpl button{height:44px;border:0;background:none;color:var(--acc);font-size:13px;text-decoration:underline;padding:0 4px}
+.tplnote{font-size:13px;color:var(--mute);margin:-8px 0 0;font-weight:400}
+.refs{display:grid;gap:8px}
+.refs .rl{display:flex;flex-wrap:wrap;gap:8px}
+.refs .ri{position:relative}
+.refs .ri img{width:76px;height:76px;object-fit:cover;border-radius:10px;border:1px solid var(--line);cursor:zoom-in;display:block}
+.refs .ri button,.refs .rk button{position:absolute;top:-7px;right:-7px;width:24px;height:24px;border-radius:50%;border:0;background:var(--ink);color:var(--bg);font-size:12px;line-height:1;display:grid;place-items:center}
+.refs .rk{position:relative;display:flex;align-items:center;gap:6px;height:36px;padding:0 14px 0 10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);font-size:14px;max-width:100%}
+.refs .rk a{color:var(--p3);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:260px}
+.refs .add{display:flex;gap:6px}
+.refs .add input{flex:1}
+.refs .add button,.refs .imgb{height:44px;border-radius:12px;border:1px solid var(--line);background:none;font-weight:600;padding:0 12px;white-space:nowrap}
+.refs .hint{font-size:12px;color:var(--mute);font-weight:400}
+form.drop{outline:3px dashed var(--acc);outline-offset:-8px}
+.duehint{font-size:12px;color:var(--mute);font-weight:400}
+.dueRow{display:flex;gap:8px}.dueRow input{flex:1}
+.dueRow button{height:44px;border-radius:12px;border:1px solid var(--line);background:none;font-weight:600;padding:0 12px;white-space:nowrap}
+</style>
 <dialog id="sheet">
   <form id="fm" method="dialog">
     <h2 id="fh">New goal</h2>
     <p class="ctx" id="fc"></p>
+    <label id="ftplw">Start from a template
+      <span class="tpl"><select id="ftpl"></select><button type="button" id="ftpldel" hidden>Remove template</button></span>
+    </label>
+    <p class="tplnote" id="ftpln"></p>
     <label>Title<input type="text" id="ft" required maxlength="140" autocomplete="off"></label>
     <label>Notes<textarea id="fd" placeholder="Shot list, gear, references…"></textarea></label>
-    <label>Due date<input type="date" id="fdue"></label>
+    <div class="refs"><div style="font-size:14px;font-weight:600">References <span class="hint">· links and images for inspiration. Paste or drop images here.</span></div>
+      <div class="rl" id="frefs"></div>
+      <div class="add"><input type="text" id="flink" placeholder="Paste a link (Instagram post, article, map…)" autocomplete="off"><button type="button" id="flinkb">Add link</button><button type="button" class="imgb" id="fimgb">+ Image</button><input type="file" id="fimg" accept="image/*" multiple hidden></div>
+    </div>
+    <label>Date <span class="duehint" id="fdueh"></span><span class="dueRow"><input type="date" id="fdue"><button type="button" id="fnodate">No date</button></span></label>
     <div><div style="font-size:14px;font-weight:600;margin-bottom:5px">Pillar</div>
       <div class="seg seg3">
         <label style="--c:var(--p4)"><input type="radio" name="pil" value=""><span>None</span></label>
@@ -292,7 +415,7 @@ form select{font-size:16px;font-weight:400;border:1px solid var(--line);backgrou
         <label style="--c:var(--adv)"><input type="radio" name="pil" value="adventure"><span>Adventure</span></label>
       </div>
     </div>
-    <label>Stage<select id="fst"><option value="">Not content (no stage)</option><option value="idea">Idea</option><option value="edited">Edited</option><option value="captioned">Captioned</option><option value="scheduled">Scheduled</option><option value="posted">Posted</option></select></label>
+    <label>Stage<select id="fst"><option value="">Not a post (no stage)</option><option value="idea">Idea</option><option value="edited">Edited</option><option value="captioned">Captioned</option><option value="scheduled">Scheduled</option><option value="posted">Posted</option></select></label>
     <div><div style="font-size:14px;font-weight:600;margin-bottom:5px">Priority</div>
       <div class="seg">
         <label class="p1"><input type="radio" name="pri" value="1"><span>P1</span></label>
@@ -308,62 +431,99 @@ form select{font-size:16px;font-weight:400;border:1px solid var(--line);backgrou
     </div>
   </form>
 </dialog>
+<dialog id="welcome">
+  <div class="in">
+    <h2>Welcome to Branchline</h2>
+    <p>Plan your content as a tree: ideas wait in the backlog, scheduled goals branch off a timeline, and each week you pick a few posts to finish.</p>
+    <div class="opts">
+      <button class="ex" id="wex"><b>Load the example</b><span>A sample photography roadmap to explore. Clear it later with one click; anything you change stays.</span></button>
+      <button id="wblank"><b>Start blank</b><span>An empty backlog and roadmap, ready for your own ideas.</span></button>
+    </div>
+  </div>
+</dialog>
+<div id="menu" role="menu" hidden></div>
 <div id="toast" role="status"><span id="tm"></span><button id="tu">Undo</button></div>
-<div class="wrap"><div class="foot"><span>Keys: 1 2 3 switch view · N new goal · / search · H hide done · Ctrl+Z undo</span><button id="reset">Reset to sample</button></div></div>
+<div class="wrap"><div class="foot"><span>Keys: 1–4 switch view · N new · / search · F filters · Ctrl+Z undo</span><button id="reset">Load the example again</button></div></div>
 
 <script src="model.js"></script>
+<script src="templates.js"></script>
 <script>
 {
-const M=window.BranchlineModel;
+const M=window.BranchlineModel,BUILTIN=window.BranchlineTemplates,bridge=window.branchline||null;
 const K='branchline-v1';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uid=()=>Math.random().toString(36).slice(2,10);
-const ymd=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const ymd=M.ymd;
 const T=ymd(new Date());
-const plus=n=>{const d=new Date();d.setDate(d.getDate()+n);return ymd(d)};
-const parse=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
-const diff=s=>Math.round((parse(s)-parse(T))/864e5);
+const plus=n=>M.addDays(T,n);
+const parse=M.parse;
+const diff=s=>M.daysBetween(T,s);
 const MS=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 const ML=['January','February','March','April','May','June','July','August','September','October','November','December'];
 const calm=matchMedia('(prefers-reduced-motion: reduce)');
-const mk=(title,pri=4,due='',desc='',kids=[],done=false,x={})=>({id:uid(),title,pri,due,desc,kids,done,shut:false,pillar:'',stage:'',pick:'',...x});
+const node0=(title,f={})=>({id:uid(),title,pri:4,due:'',desc:'',kids:[],done:false,shut:false,pillar:'',stage:'',pick:'',refs:[],sample:false,...f});
+const mk=(title,pri=4,due='',desc='',kids=[],done=false,x={})=>node0(title,{pri,due,desc,kids,done,...x});
 const WK=M.weekOf(T),LWK=M.addDays(WK,-7);
+const VIEWS=['backlog','tree','week','pipe'];
 
-function sample(){return{hide:false,view:'tree',goals:[
+function sample(){
+ const goals=[
  mk('2026 best-of carousel',1,plus(-3),'Top 10 frames of the year, 4:5 crops, one cohesive grade.',[
-  mk('Cull archive to top 50',2,'','',[],true),
+  mk('Cull archive to top 50',2,plus(-10),'',[],true),
   mk('Grade final 10',1,plus(1),'',[],false,{stage:'edited',pick:WK}),
-  mk('Write carousel caption',3,'','',[],false,{stage:'idea'})],false,{pillar:'portfolio'}),
+  mk('Write carousel caption',3,plus(2),'',[],false,{stage:'idea'})],false,{pillar:'portfolio'}),
  mk('Pin three "book me" posts',1,plus(2),'Three pinned posts that say what I shoot and how to book me. Link in bio to the contact page.',[],false,{pillar:'portfolio',stage:'idea'}),
  mk('Ridge-line hike series (6 posts)',2,plus(5),'One big hike, one carousel plus follow-ups.',[
-  mk('Gear flat-lay',3,'','',[],true,{stage:'posted',pick:LWK}),
+  mk('Gear flat-lay',3,plus(-6),'',[],true,{stage:'posted',pick:LWK}),
   mk('Summit sunrise carousel',1,plus(2),'',[],false,{stage:'scheduled',pick:WK}),
   mk('Trail details reel',3,'','',[],false,{stage:'edited',pick:LWK}),
   mk('Camp at night',3,'','',[],false,{stage:'idea'})],false,{pillar:'adventure'}),
  mk('Golden hour portrait series',2,plus(9),'Six portraits, warm backlight, 85mm. Aim for consistent rim light.',[
-  mk('Book three models',2,'','',[],true),
+  mk('Book three models',2,plus(-2),'',[],true),
   mk('Scout locations',2,plus(4),'',[mk('Old quarry at sunset',3),mk('Rooftop on 5th',3,'','',[],true)]),
   mk('Shoot day',1,plus(8),'Reflector, 85mm, ND filter, spare batteries.'),
   mk('Portrait 1 of 6',2,'','',[],false,{stage:'captioned',pick:WK}),
   mk('Portraits 2 to 6',3,'','',[],false,{stage:'idea'})],false,{pillar:'portfolio'}),
  mk('Bikepacking overnighter',3,plus(20),'Gravel loop, wild camp, sunrise ride out.',[
-  mk('Plan route',3,'','',[],true),
+  mk('Plan route',3,plus(6),'',[],true),
   mk('Ride and shoot',2,plus(18)),
-  mk('Highlights carousel',3,'','',[],false,{stage:'idea'})],false,{pillar:'adventure'}),
+  mk('Highlights carousel',3,plus(24),'',[],false,{stage:'idea'})],false,{pillar:'adventure'}),
  mk('Street zine, volume 1',3,plus(46),'24 pages, risograph, 100 copies.',[
   mk('Sequence 24 images',2),mk('Layout and typography',3),mk('Print proof',3),mk('Launch post and pre-orders',2,'','',[],false,{stage:'idea'})],false,{pillar:'portfolio'}),
- mk('New-moon astro timelapse',2,plus(75),'',[mk('Check moon calendar',4,'','',[],true),mk('Test intervalometer settings',3)],false,{pillar:'adventure'}),
- mk('Sell the old 24-70',4,'','Clean, photograph, list.')
-]}}
+ // Backlog: ideas with no date yet
+ mk('Lighthouse at blue hour',2,'','Long exposure as the lamp comes on. Check tide times.',[],false,{pillar:'adventure',stage:'idea',refs:[{type:'link',url:'https://unsplash.com/s/photos/lighthouse-blue-hour',label:'unsplash.com'}]}),
+ mk('Café owners portrait series',1,'','Environmental portraits of local café owners. Good for brand work.',[],false,{pillar:'portfolio',stage:'idea'}),
+ mk('Waterfall long exposures',3,'','After good rain. ND filter, tripod, wellies.',[],false,{pillar:'adventure',stage:'idea'}),
+ mk('Coffee table book: Trails',2,'','A book of the best trail photos so far.',[mk('Gather the candidate pool',3),mk('Rough sequence and chapters',2)],false,{pillar:'portfolio'}),
+ mk('Night sky over the campsite',4,'','',[],false,{pillar:'adventure',stage:'idea'}),
+ mk('Sell the old 24-70',4,'','Clean, photograph, list.'),
+ mk('New-moon astro timelapse',3,'','',[mk('Check moon calendar',4,'','',[],true),mk('Test intervalometer settings',3)],false,{pillar:'adventure'}),
+ ];
+ M.walk(goals,n=>{M.migrate(n);n.sample=true});
+ return{v:3,hide:false,view:'tree',perWeek:3,templates:[],goals};
+}
+const blank=()=>({v:3,hide:false,view:'backlog',perWeek:3,templates:[],goals:[]});
 
 let S=null;
 try{S=JSON.parse(localStorage.getItem(K))}catch(e){}
-if(!S||!Array.isArray(S.goals))S=sample();
-S.goals.forEach(M.migrate);if(!['tree','week','pipe'].includes(S.view))S.view='tree';
-const save=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}};
+const firstRun=!S||!Array.isArray(S.goals);
+if(firstRun)S=blank();
+function normalise(){
+ S.goals.forEach(M.migrate);
+ if(!S.v){ // v0.1/v0.2 data: treat unchanged example tasks as examples, so "Clear examples" works
+  const titles=new Set();M.walk(sample().goals,n=>titles.add(n.title));
+  M.walk(S.goals,n=>{if(titles.has(n.title))n.sample=true});
+  S.v=3;
+ }
+ if(!VIEWS.includes(S.view))S.view='tree';
+ if(![1,2,3].includes(S.perWeek))S.perWeek=3;
+ if(!Array.isArray(S.templates))S.templates=[];
+}
+normalise();
+const save=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){toast('Could not save. Storage may be full.')}};
 
-let q='',sel=null,fresh=new Set(),hist=[];
+let q='',fresh=new Set(),hist=[];
 const pris=new Set(),pils=new Set();
 
 function find(id,list=S.goals,parent=null){for(const x of list){if(x.id===id)return{n:x,list,parent};const r=find(id,x.kids,x);if(r)return r}return null}
@@ -371,12 +531,16 @@ function path(id,list=S.goals,acc=[]){for(const x of list){if(x.id===id)return a
 function cnt(n){let t=0,d=0;for(const k of n.kids){t++;if(k.done)d++;const c=cnt(k);t+=c.t;d+=c.d}return{t,d}}
 function all(list=S.goals,out=[]){for(const x of list){out.push(x);all(x.kids,out)}return out}
 const setDone=(n,v)=>{n.done=v;if(v)n.kids.forEach(k=>setDone(k,v))};
+const touch=n=>{n.sample=false};
 const filt=()=>!!q||pris.size>0||pils.size>0;
 const selfMatch=(n,ps=[])=>(!q||(n.title+' '+n.desc).toLowerCase().includes(q))&&(!pris.size||pris.has(+n.pri))&&(!pils.size||pils.has(M.pillarOf(n,ps)));
 const show=(n,ps=[])=>!(S.hide&&n.done)&&(selfMatch(n,ps)||n.kids.some(k=>show(k,[...ps,n])));
 const pathText=ps=>ps.length?'in '+ps.map(p=>p.title).join(' › '):'';
 const pill=p=>p?`<span class="pl ${p}">${M.PILLAR_NAMES[p]}</span>`:'';
 const stageChip=n=>{if(!n.stage)return'';const i=M.STAGES.indexOf(n.stage);return`<span class="sg ${n.stage}"><i>${M.STAGES.map((_,j)=>`<u class="${j<=i?'on':''}"></u>`).join('')}</i>${M.STAGE_NAMES[n.stage]}</span>`};
+const backlogGoals=()=>S.goals.filter(g=>!g.due);
+const datedGoals=()=>S.goals.filter(g=>g.due);
+const templates=()=>[...S.templates,...BUILTIN];
 
 function chip(n,goal){
  if(!n.due)return'';
@@ -390,57 +554,70 @@ function chip(n,goal){
  else txt=goal?'in '+d+' days':pd.getDate()+' '+MS[pd.getMonth()];
  return`<span class="dt ${c}">${txt}</span>`;
 }
+function refsMeta(n){
+ const imgs=n.refs.filter(r=>r.type==='img'),links=n.refs.filter(r=>r.type==='link');
+ return(imgs.length?`<span class="th">${imgs.slice(0,3).map(r=>`<img src="${esc(r.src)}" alt="">`).join('')}${imgs.length>3?`<span>+${imgs.length-3}</span>`:''}</span>`:'')+(links.length?`<span class="lk">🔗 ${links.length}</span>`:'');
+}
 
 const chev='<svg viewBox="0 0 20 20"><path d="M5 8l5 5 5-5"/></svg>';
 const tick='<svg viewBox="0 0 20 20"><path d="M5 10.5l3.2 3.2L15 7"/></svg>';
+const dots='<svg viewBox="0 0 20 20"><circle cx="4" cy="10" r="1.8"/><circle cx="10" cy="10" r="1.8"/><circle cx="16" cy="10" r="1.8"/></svg>';
 
-function node(n,goal,delay,ps=[]){
+function node(n,goal,delay,ps=[],ctx={}){
  const kids=n.kids.filter(k=>show(k,[...ps,n]));
  const open=kids.length&&(!n.shut||filt());
  const {t,d}=cnt(n);
- const isNew=fresh.has(n.id);
  const late=goal&&n.due&&!n.done&&diff(n.due)<0;
  let pin='';
- if(goal){const pd=n.due?parse(n.due):null;pin=`<div class="pin">${n.done?'<b>✓</b>':pd?`<b>${pd.getDate()}</b><span>${MS[pd.getMonth()]}</span>`:'<b>·</b><span>later</span>'}</div>`}
+ if(goal&&ctx.pin){const pd=n.due?parse(n.due):null;pin=`<div class="pin">${n.done?'<b>✓</b>':pd?`<b>${pd.getDate()}</b><span>${MS[pd.getMonth()]}</span>`:'<b>·</b><span>later</span>'}</div>`}
  const ring=t?`<span class="pr${d===t?' full':''}"><svg class="rg" viewBox="0 0 20 20"><circle cx="10" cy="10" r="8"/><circle class="f" cx="10" cy="10" r="8" style="stroke-dashoffset:${(50.27*(1-d/t)).toFixed(2)}"/></svg>${d}/${t}</span>`:'';
- const meta=(n.pick===WK?'<span class="pk">★ This week</span>':'')+pill(n.pillar)+stageChip(n)+chip(n,goal)+ring+(n.desc&&sel!==n.id?'<span class="nt">notes</span>':'');
- const xp=sel===n.id?`<div class="xp">${n.desc?`<p>${esc(n.desc)}</p>`:''}<div class="acts"><button class="add" data-a="add">+ Subtask</button>${n.stage!=='posted'?`<button class="stp" data-a="step">${n.stage?'Mark '+M.STAGE_NAMES[M.STAGES[M.STAGES.indexOf(n.stage)+1]]:'Start as content idea'}</button>`:''}${n.done&&n.pick!==WK?'':`<button class="pick" data-a="pick" aria-pressed="${n.pick===WK}">${n.pick===WK?'★ Picked this week':'☆ Pick this week'}</button>`}<button data-a="edit">Edit</button><button class="del" data-a="del">Delete</button></div></div>`:'';
- let step=delay;
- const kh=open?`<ul class="kids">${kids.map((k,j)=>node(k,false,delay+140+j*70,[...ps,n])).join('')}</ul>`:'';
- return`<li class="nd p${+n.pri||4}${goal?' goal':''}${n.done?' done':''}${late?' late':''}${isNew?' new':''}${sel===n.id?' sel':''}" data-id="${esc(n.id)}" style="--d:${Math.min(step,1600)}ms">${pin}<div class="row"><button class="chk" data-a="done" aria-label="${n.done?'Mark incomplete':'Complete'}: ${esc(n.title)}">${tick}</button><button class="bd" data-a="sel" aria-expanded="${sel===n.id}"><span class="t">${esc(n.title)}</span><span class="mt">${meta}</span></button>${kids.length?`${n.shut&&!filt()?`<span class="cn">${kids.length}</span>`:''}<button class="tg${n.shut&&!filt()?' shut':''}" data-a="tog" aria-label="${n.shut?'Expand':'Collapse'} subtasks">${chev}</button>`:''}</div>${xp}${kh}</li>`;
+ let sc='';
+ if(ctx.score&&!n.done){const r=M.score(n,ps,T);sc=`<span class="bsc" title="Score ${r.score}/3: ${r.reasons.join(', ')||'none'}">${[0,1,2].map(j=>`<u class="${j<r.score?'on':''}"></u>`).join('')}</span>`}
+ const meta=sc+(n.pick===WK?'<span class="pk">★ This week</span>':'')+pill(n.pillar)+stageChip(n)+chip(n,goal)+ring+(n.desc?'<span class="nt">notes</span>':'')+refsMeta(n);
+ const drag=!goal||ctx.drag;
+ const kh=open?`<ul class="kids">${kids.map((k,j)=>node(k,false,delay+140+j*70,[...ps,n],{})).join('')}</ul>`:'';
+ return`<li class="nd p${+n.pri||4}${goal?' goal':''}${n.done?' done':''}${late?' late':''}${fresh.has(n.id)?' new':''}" data-id="${esc(n.id)}" style="--d:${Math.min(delay,1600)}ms">${pin}<div class="row"${drag?' draggable="true"':''}><button class="chk" data-a="done" aria-label="${n.done?'Mark incomplete':'Complete'}: ${esc(n.title)}">${tick}</button><button class="bd" data-a="edit" title="Open"><span class="t">${esc(n.title)}</span><span class="mt">${meta}</span></button>${kids.length?`${n.shut&&!filt()?`<span class="cn">${kids.length}</span>`:''}<button class="tg${n.shut&&!filt()?' shut':''}" data-a="tog" aria-label="${n.shut?'Expand':'Collapse'} subtasks">${chev}</button>`:''}<button class="more" data-a="menu" aria-haspopup="menu" aria-expanded="false" aria-label="More actions for ${esc(n.title)}">${dots}</button></div>${kh}</li>`;
 }
 
 function render(){
+ closeMenu();
  document.querySelectorAll('.views [data-v]').forEach(b=>b.setAttribute('aria-selected',b.dataset.v===S.view));
- ['tree','week','pipe'].forEach(v=>{$('#v-'+v).hidden=v!==S.view;document.body.classList.toggle('body-'+v,v===S.view)});
- $('#hide').closest('.sw').style.display=S.view==='tree'?'':'none';
+ VIEWS.forEach(v=>$('#v-'+v).hidden=v!==S.view);
  const wp=M.picks(S.goals,WK);$('#wkc').textContent=wp.filter(x=>!x.n.done).length||'';
- if(S.view==='week'){renderWeek();fresh.clear();stats();return}
- if(S.view==='pipe'){renderPipe();fresh.clear();stats();return}
- renderTree();
+ $('#blc').textContent=backlogGoals().filter(g=>!g.done).length||'';
+ $('#clr').hidden=!M.hasSamples(S.goals);
+ const fc=pris.size+pils.size+(S.hide?1:0);$('#fcount').textContent=fc||'';
+ ({backlog:renderBacklog,tree:renderTree,week:renderWeek,pipe:renderPipe})[S.view]();
+ fresh.clear();
+ stats();
 }
+
 function renderTree(){
- const gs=S.goals.filter(g=>show(g)).slice().sort((a,b)=>(a.due||'9999')<(b.due||'9999')?-1:(a.due||'9999')>(b.due||'9999')?1:0);
+ const gs=datedGoals().filter(g=>show(g)).sort((a,b)=>a.due<b.due?-1:a.due>b.due?1:0);
  const tm=T.slice(0,7),now=parse(T);
  const nowHtml=`<li class="now">Today · ${['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][now.getDay()]} ${now.getDate()} ${MS[now.getMonth()]}</li>`;
  let out=[],last='',placed=false,gi=0;
- const label=m=>`<li class="mo">${m==='later'?'Someday':ML[+m.slice(5)-1]+' '+m.slice(0,4)}</li>`;
+ const label=m=>`<li class="mo">${ML[+m.slice(5)-1]+' '+m.slice(0,4)}</li>`;
  for(const g of gs){
-  const m=g.due?g.due.slice(0,7):'later';
-  const future=!g.due||g.due>=T;
-  if(future&&!placed){
+  const m=g.due.slice(0,7);
+  if(g.due>=T&&!placed){
    if(m===tm){if(m!==last){out.push(label(m));last=m}out.push(nowHtml)}
    else out.push(nowHtml);
    placed=true;
   }
   if(m!==last){out.push(label(m));last=m}
-  out.push(node(g,true,gi++*110));
+  out.push(node(g,true,gi++*110,[],{pin:true}));
  }
  if(!placed)out.push(nowHtml);
- if(!gs.length)out.push(`<li class="empty">${filt()?'No tasks match.':'Nothing here yet. Plant your first goal on the timeline.'}</li>`);
+ const nb=backlogGoals().length;
+ if(!gs.length)out.push(`<li class="empty">${filt()?'No scheduled tasks match.':`Nothing scheduled yet.${nb?` You have ${nb} idea${nb>1?'s':''} in the backlog: open one and give it a date.`:' Press + New to add a goal with a date.'}`}</li>`);
  $('#tree').innerHTML=out.join('');
- fresh.clear();
- stats();
+}
+
+function renderBacklog(){
+ const gs=backlogGoals().filter(g=>show(g));
+ $('#v-backlog').innerHTML=`<div class="blh"><div><h2>Backlog</h2><p>Every idea, no dates. Drag to rank them, then use ⋯ → Schedule to put one on the roadmap.</p></div><div class="acts"><button data-a="sortscore" title="Rank by score, then priority">Sort by score</button></div></div>
+ <ol class="bl" id="bl">${gs.map((g,i)=>node(g,true,i*60,[],{drag:true,score:true})).join('')||`<li class="empty">${filt()?'No ideas match.':'No ideas yet. Press + New to park one here.'}</li>`}</ol>`;
 }
 
 function stats(){
@@ -448,43 +625,45 @@ function stats(){
  const late=a.filter(n=>n.due&&!n.done&&diff(n.due)<0).length;
  const nx=S.goals.filter(g=>!g.done&&g.due&&g.due>=T).sort((x,y)=>x.due<y.due?-1:1)[0];
  const nd=nx?diff(nx.due):0;
- $('#stats').innerHTML=`<span><b>${dn}</b>of ${a.length} done</span>${nx?`<span>Next: ${esc(nx.title)} · ${nd===0?'today':nd===1?'tomorrow':'in '+nd+' days'}</span>`:''}<span>This week: ${M.picks(S.goals,WK).filter(x=>x.n.stage==='posted').length} of ${M.PICKS_PER_WEEK} posted</span>${late?`<span class="od">${late} overdue</span>`:''}`;
+ const posted=M.picks(S.goals,WK).filter(x=>x.n.stage==='posted').length;
+ $('#stats').innerHTML=`<span><b>${dn}</b>of ${a.length} done</span>${nx?`<span>Next: ${esc(nx.title)} · ${nd===0?'today':nd===1?'tomorrow':'in '+nd+' days'}</span>`:''}<span>This week: ${posted} of ${S.perWeek} posted</span>${late?`<span class="od">${late} overdue</span>`:''}`;
  $('#bar').style.width=(a.length?dn/a.length*100:0)+'%';
 }
 
-function fmtDay(s){const d=M.parse(s);return['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][d.getDay()]+' '+d.getDate()+' '+MS[d.getMonth()]}
+function fmtDay(s){const d=parse(s);return['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][d.getDay()]+' '+d.getDate()+' '+MS[d.getMonth()]}
 function mixHtml(items,label){
  const m=M.mix(items);if(m.share===null)return'';
  const pct=Math.round(m.share*100);
  return`<div class="mix"><span><b style="color:var(--ink)">${label}</b></span><span class="k" style="--c:var(--port)">Portfolio ${m.portfolio}</span><div class="mixbar" title="Target: 60% portfolio"><i style="width:${pct}%"></i><em></em></div><span class="k" style="--c:var(--adv)">Adventure ${m.adventure}</span><span>${pct}% portfolio · aim for 60%</span></div>`;
 }
 function renderWeek(){
- const wp=M.picks(S.goals,WK).filter(x=>selfMatch(x.n,x.parents));
- const full=M.picks(S.goals,WK).length>=M.PICKS_PER_WEEK;
+ const allp=M.picks(S.goals,WK),wp=allp.filter(x=>selfMatch(x.n,x.parents));
+ const N=Math.max(S.perWeek,allp.length),full=allp.length>=S.perWeek;
  const slots=[];
- for(let i=0;i<M.PICKS_PER_WEEK;i++){
+ for(let i=0;i<N;i++){
   const x=wp[i];
   if(!x){slots.push(`<div class="slot empty" style="--d:${i*90}ms"><b>${i+1}</b>Pick ${i?'another':'one'} from the list below</div>`);continue}
   const {n,parents}=x,pl=M.pillarOf(n,parents),si=M.STAGES.indexOf(n.stage),nx=M.STAGES[si+1];
   slots.push(`<div class="slot ${pl} ${n.stage}" data-id="${esc(n.id)}" style="--d:${i*90}ms">
-   <div class="mt">${pill(pl)}${chip(n,false)}</div>
+   <div class="mt">${pill(pl)}${chip(n,false)}${refsMeta(n)}</div>
    <div class="st">${esc(n.title)}</div><div class="in">${esc(pathText(parents))}</div>
    <div><div class="slab"><span>${n.stage?M.STAGE_NAMES[n.stage]:'Not started'}</span><span>${Math.max(si+1,0)}/5</span></div>
    <div class="stepper">${M.STAGES.map((s,j)=>`<span class="${j<=si?'on':''}" title="${M.STAGE_NAMES[s]}"></span>`).join('')}</div></div>
-   <div class="sacts"><button class="go" data-a="step" ${n.stage==='posted'?'disabled':''}>${n.stage==='posted'?'✓ Posted':'Mark '+M.STAGE_NAMES[nx||'idea']}</button>${n.stage&&n.stage!=='idea'?'<button data-a="back" aria-label="Back one stage">↩</button>':''}<button data-a="pick" aria-label="Unpick">✕</button></div>
+   <div class="sacts"><button class="go" data-a="step" ${n.stage==='posted'?'disabled':''}>${n.stage==='posted'?'✓ Posted':'Mark '+M.STAGE_NAMES[nx||'idea']}</button>${n.stage&&n.stage!=='idea'?'<button data-a="back" aria-label="Back one stage" title="Back one stage">↩</button>':''}<button data-a="pick" aria-label="Unpick" title="Unpick">✕</button></div>
   </div>`);
  }
  const sg=M.suggestions(S.goals,T,8).filter(x=>selfMatch(x.n,x.parents));
  const W={portfolio:'Portfolio',ready:'Ready',timely:'Timely'};
- const sug=sg.length?sg.map((x,i)=>`<li data-id="${esc(x.n.id)}" style="animation:rise .4s ${i*50}ms both"><span class="sc" title="Score ${x.score} of 3">${[0,1,2].map(j=>`<u class="${j<x.score?'on':''}"></u>`).join('')}</span><span class="tx"><b>${esc(x.n.title)}</b><span>${pill(M.pillarOf(x.n,x.parents))} ${[x.n.stage?M.STAGE_NAMES[x.n.stage]:'',esc(pathText(x.parents))].filter(Boolean).join(' · ')}</span></span><span class="why">${x.reasons.map(r=>`<em>${W[r]}</em>`).join('')}</span><button data-a="pick" ${full?'disabled':''}>Pick</button></li>`).join(''):'<li class="none">Nothing waiting. Give a task a stage (start with Idea) and it shows up here.</li>';
+ const sug=sg.length?sg.map((x,i)=>`<li data-id="${esc(x.n.id)}" style="animation:rise .4s ${i*50}ms both"><span class="sc" title="Score ${x.score} of 3">${[0,1,2].map(j=>`<u class="${j<x.score?'on':''}"></u>`).join('')}</span><span class="tx"><b>${esc(x.n.title)}</b><span>${pill(M.pillarOf(x.n,x.parents))} ${[x.n.stage?M.STAGE_NAMES[x.n.stage]:'',x.n.due||x.parents.length?'':'Backlog',esc(pathText(x.parents))].filter(Boolean).join(' · ')}</span></span><span class="why">${x.reasons.map(r=>`<em>${W[r]}</em>`).join('')}</span><button data-a="pick" ${full?'disabled':''}>Pick</button></li>`).join(''):'<li class="none">Nothing waiting. Give a task a stage (start with Idea) and it shows up here.</li>';
  const lp=M.picks(S.goals,LWK),lpd=lp.filter(x=>x.n.stage==='posted'),left=lp.filter(x=>x.n.stage!=='posted'&&!x.n.done);
  const rv=lp.length?`<div class="rv"><p><b>Last week you posted ${lpd.length} of ${lp.length}.</b> ${lpd.map(x=>esc(x.n.title)).join(', ')}</p>${left.length?`<p>Still open: ${left.map(x=>`${esc(x.n.title)} (${x.n.stage?M.STAGE_NAMES[x.n.stage]:'not started'})`).join(', ')}</p><div class="acts"><button data-a="carry" ${full?'disabled':''}>Carry ${left.length>1?'them':'it'} over to this week</button></div>`:'<p>Nothing left over. Nice.</p>'}</div>`:'';
  const allPosted=[];M.walk(S.goals,(n,parents)=>{if(n.stage==='posted')allPosted.push({n,parents})});
  $('#v-week').innerHTML=`<div class="wk">
-  <h2>Week of ${fmtDay(WK)}</h2>
-  <p class="lede">Three posts, no more. Move each one through Idea → Edited → Captioned → Scheduled → Posted. If it's edited, it's good enough.</p>
-  <div class="slots">${slots.join('')}</div>
-  ${mixHtml(M.picks(S.goals,WK),'This week')}${mixHtml(allPosted,'Everything posted')}
+  <div class="wkh"><div><h2>Week of ${fmtDay(WK)}</h2></div>
+   <div class="cad">Posts per week <span class="seg">${[1,2,3].map(k=>`<button data-a="cad" data-n="${k}" aria-pressed="${S.perWeek===k}">${k}</button>`).join('')}</span></div></div>
+  <p class="lede">${S.perWeek===1?'One post this week.':S.perWeek===2?'Two posts this week.':'Three posts, no more.'} Move each one through Idea → Edited → Captioned → Scheduled → Posted. If it's edited, it's good enough.</p>
+  <div class="slots n${N}" style="--n:${N}">${slots.join('')}</div>
+  ${mixHtml(allp,'This week')}${mixHtml(allPosted,'Everything posted')}
   <h3>Suggestions <small>Scored on portfolio value, readiness and timing</small></h3>
   <ul class="sug">${sug}</ul>
   ${rv?`<h3>Weekly review <small>${fmtDay(LWK)} to ${fmtDay(M.addDays(LWK,6))}</small></h3>${rv}`:''}
@@ -494,41 +673,17 @@ function renderPipe(){
  const cols=M.pipeline(S.goals);
  $('#v-pipe').innerHTML=`<div class="pp"><h2>Pipeline</h2><p class="lede">Batch by stage, not by post: clear one column at a time. Use ‹ and › to move a post.</p><div class="cols">${M.STAGES.map((s,ci)=>{
   const items=cols[s].filter(x=>selfMatch(x.n,x.parents));
-  return`<div class="col"><h4>${M.STAGE_NAMES[s]}<span>${items.length}</span></h4>${items.map((x,i)=>`<div class="cd ${M.pillarOf(x.n,x.parents)}" data-id="${esc(x.n.id)}" style="--d:${ci*60+i*40}ms"><b>${esc(x.n.title)}</b><span>${esc(pathText(x.parents))}</span><nav><button data-a="back" aria-label="Back one stage" ${ci===0?'disabled':''}>‹</button>${x.n.pick===WK?'<em title="Picked this week">★ Picked</em>':''}<button data-a="step" aria-label="Forward one stage" ${ci===4?'disabled':''}>›</button></nav></div>`).join('')}</div>`}).join('')}</div></div>`;
+  return`<div class="col"><h4>${M.STAGE_NAMES[s]}<span>${items.length}</span></h4>${items.map((x,i)=>`<div class="cd ${M.pillarOf(x.n,x.parents)}" data-id="${esc(x.n.id)}" style="--d:${ci*60+i*40}ms"><b>${esc(x.n.title)}</b><span>${esc(pathText(x.parents))||'Backlog'}</span><nav><button data-a="back" aria-label="Back one stage" ${ci===0?'disabled':''}>‹</button>${x.n.pick===WK?'<em title="Picked this week">★ Picked</em>':''}<button data-a="step" aria-label="Forward one stage" ${ci===4?'disabled':''}>›</button></nav></div>`).join('')}</div>`}).join('')}</div></div>`;
 }
-function stepTask(id,dir){
- const r=find(id);if(!r)return;snap();
- const was=r.n.done,st=M.step(r.n,dir);
- if(was&&!r.n.done)path(id).forEach(a=>a.done=false);
- save();render();
- toast(st==='posted'?'Posted: '+r.n.title:r.n.title+' → '+M.STAGE_NAMES[st],true);
- if(st==='posted'){const el=document.querySelector(`[data-id="${CSS.escape(id)}"]`);if(el)burst(el,'#1f8a52',16)}
-}
-function pickTask(id){
- const r=find(id);if(!r)return;
- if(r.n.pick===WK){snap();r.n.pick='';save();render();toast('Unpicked: '+r.n.title,true);return}
- if(M.picks(S.goals,WK).length>=M.PICKS_PER_WEEK)return toast('Three a week is the limit. Unpick one first.');
- snap();r.n.pick=WK;save();render();toast('Picked for this week: '+r.n.title,true);
-}
-function carryOver(){
- const left=M.picks(S.goals,LWK).filter(x=>x.n.stage!=='posted'&&!x.n.done);
- let room=M.PICKS_PER_WEEK-M.picks(S.goals,WK).length,moved=0;
- snap();for(const x of left){if(room<=0)break;x.n.pick=WK;room--;moved++}
- save();render();toast(moved?`Carried over ${moved}`:'No room this week',!!moved);
-}
-for(const v of ['week','pipe'])$('#v-'+v).addEventListener('click',e=>{
- const b=e.target.closest('[data-a]');if(!b)return;
- if(b.dataset.a==='carry')return carryOver();
- const id=b.closest('[data-id]')?.dataset.id;if(!id)return;
- ({step:()=>stepTask(id,1),back:()=>stepTask(id,-1),pick:()=>pickTask(id)})[b.dataset.a]?.();
-});
+
+/* actions */
 function snap(){hist.push(JSON.stringify(S.goals));if(hist.length>40)hist.shift()}
 function undo(){if(!hist.length)return toast('Nothing to undo');S.goals=JSON.parse(hist.pop());save();render();toast('Undone')}
 let tt;
 function toast(msg,canUndo){$('#tm').textContent=msg;$('#tu').style.display=canUndo?'':'none';$('#toast').classList.add('on');clearTimeout(tt);tt=setTimeout(()=>$('#toast').classList.remove('on'),4500)}
 
 function burst(el,color,n){
- if(calm.matches)return;
+ if(calm.matches||!el)return;
  const r=el.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2;
  for(let i=0;i<n;i++){
   const p=document.createElement('i');p.className='pt';p.style.background=i%3?color:'var(--ink)';p.style.left=x-3+'px';p.style.top=y-3+'px';
@@ -542,107 +697,321 @@ function fold(el){
  const h=el.offsetHeight;el.style.overflow='hidden';
  return el.animate([{height:h+'px',opacity:1},{height:'0px',opacity:0,transform:'translateX(14px)'}],{duration:320,easing:'ease-in'}).finished.catch(()=>{});
 }
+const liOf=id=>document.querySelector(`.nd[data-id="${CSS.escape(id)}"]`);
 
 function complete(id,li,btn){
  const r=find(id);if(!r)return;
  const was=r.n.done;
- if(!was){li.classList.add('pop');burst(btn,getComputedStyle(li).getPropertyValue('--c').trim()||'#e5383b',r.parent?8:18)}
+ if(!was&&li){li.classList.add('pop');burst(btn,getComputedStyle(li).getPropertyValue('--c').trim()||'#e5383b',r.parent?8:18)}
  setTimeout(()=>{
-  snap();setDone(r.n,!was);
+  snap();setDone(r.n,!was);touch(r.n);
   if(was)path(id).forEach(a=>a.done=false);
   save();
   toast(was?'Marked incomplete':'Done: '+r.n.title,true);
-  if(!was&&S.hide)fold(li).then(render);else render();
- },was?0:430);
+  if(!was&&S.hide&&li)fold(li).then(render);else render();
+ },was||!li?0:430);
 }
-
 function del(id){
  const r=find(id);if(!r)return;
- const li=document.querySelector(`.nd[data-id="${CSS.escape(id)}"]`);
- fold(li).then(()=>{snap();r.list.splice(r.list.indexOf(r.n),1);if(sel===id)sel=null;save();render();toast('Deleted: '+r.n.title,true)});
+ fold(liOf(id)).then(()=>{snap();r.list.splice(r.list.indexOf(r.n),1);save();render();toast('Deleted: '+r.n.title,true)});
 }
-
 function toggle(id,li){
  const n=find(id).n;
  if(filt())return;
  if(n.shut){n.shut=false;n.kids.forEach(k=>fresh.add(k.id));save();render()}
  else{n.shut=true;save();fold(li.querySelector(':scope>.kids')).then(render)}
 }
+function stepTask(id,dir){
+ const r=find(id);if(!r)return;snap();
+ const was=r.n.done,st=M.step(r.n,dir);touch(r.n);
+ if(was&&!r.n.done)path(id).forEach(a=>a.done=false);
+ save();render();
+ toast(st==='posted'?'Posted: '+r.n.title:r.n.title+' → '+M.STAGE_NAMES[st],true);
+ if(st==='posted')burst(document.querySelector(`[data-id="${CSS.escape(id)}"]`),'#1f8a52',16);
+}
+function pickTask(id){
+ const r=find(id);if(!r)return;
+ if(r.n.pick===WK){snap();r.n.pick='';save();render();toast('Unpicked: '+r.n.title,true);return}
+ if(M.picks(S.goals,WK).length>=S.perWeek)return toast(`That's your ${S.perWeek} for this week. Unpick one first.`);
+ snap();r.n.pick=WK;touch(r.n);save();render();toast('Picked for this week: '+r.n.title,true);
+}
+function carryOver(){
+ const left=M.picks(S.goals,LWK).filter(x=>x.n.stage!=='posted'&&!x.n.done);
+ let room=S.perWeek-M.picks(S.goals,WK).length,moved=0;
+ snap();for(const x of left){if(room<=0)break;x.n.pick=WK;room--;moved++}
+ save();render();toast(moved?`Carried over ${moved}`:'No room this week',!!moved);
+}
+function unschedule(id){
+ const r=find(id);if(!r)return;snap();r.n.due='';touch(r.n);save();render();toast('Moved to backlog: '+r.n.title,true);
+}
+function saveTemplate(id){
+ const n=find(id).n;
+ S.templates=S.templates.filter(t=>t.name!==n.title);
+ S.templates.unshift(M.toTemplate(n,n.title));save();
+ toast(`Saved "${n.title}" as a template. Find it under + New.`);
+}
+function sortByScore(){
+ snap();
+ const bl=backlogGoals(),rest=datedGoals();
+ const key=g=>[-(g.done?-1:M.score(g,[],T).score),+g.pri||4];
+ bl.sort((a,b)=>{const x=key(a),y=key(b);return x[0]-y[0]||x[1]-y[1]});
+ S.goals=[...bl,...rest];save();bl.forEach(g=>fresh.add(g.id));render();toast('Backlog ranked by score',true);
+}
 
-$('#tree').addEventListener('click',e=>{
+/* flyout menu */
+const menu=$('#menu');let menuFor=null;
+function closeMenu(){if(menu.hidden)return;menu.hidden=true;document.querySelectorAll('.more[aria-expanded=true]').forEach(b=>b.setAttribute('aria-expanded','false'));menuFor=null}
+function openMenu(id,btn){
+ if(menuFor===id){closeMenu();return}
+ closeMenu();
+ const r=find(id);if(!r)return;const n=r.n,top=!r.parent;
+ const it=[];
+ it.push(['edit','✎','Open and edit']);
+ it.push(['add','+','Add subtask']);
+ if(n.stage!=='posted')it.push(['step','→',n.stage?'Mark '+M.STAGE_NAMES[M.STAGES[M.STAGES.indexOf(n.stage)+1]]:'Make it a post (Idea)']);
+ if(!n.done||n.pick===WK)it.push(['pick','★',n.pick===WK?'Unpick from this week':'Pick for this week']);
+ if(top)it.push(n.due?['unsched','↩','Move to backlog']:['sched','📅','Schedule…']);
+ it.push('-');
+ if(n.kids.length)it.push(['tpl','⧉','Save as template']);
+ it.push(['dup','⎘','Duplicate']);
+ it.push('-');
+ it.push(['del','🗑','Delete','del']);
+ menu.innerHTML=it.map(x=>x==='-'?'<hr>':`<button role="menuitem" data-m="${x[0]}" class="${x[3]||''}"><i>${x[1]}</i>${x[2]}</button>`).join('');
+ menu.hidden=false;menuFor=id;btn.setAttribute('aria-expanded','true');
+ const b=btn.getBoundingClientRect(),mw=menu.offsetWidth,mh=menu.offsetHeight;
+ let x=Math.min(b.right-mw,innerWidth-mw-8),y=b.bottom+6;
+ if(y+mh>innerHeight-8)y=Math.max(8,b.top-mh-6);
+ menu.style.left=Math.max(8,x)+'px';menu.style.top=y+'px';
+ menu.querySelector('button').focus({preventScroll:true});
+}
+menu.addEventListener('click',e=>{
+ const b=e.target.closest('[data-m]');if(!b||!menuFor)return;const id=menuFor;closeMenu();
+ ({edit:()=>sheet('edit',id),add:()=>sheet('add',id),step:()=>stepTask(id,1),pick:()=>pickTask(id),
+   sched:()=>sheet('edit',id,{schedule:true}),unsched:()=>unschedule(id),tpl:()=>saveTemplate(id),
+   dup:()=>{const r=find(id);snap();const c=JSON.parse(JSON.stringify(r.n));M.walk([c],x=>{x.id=uid();x.pick='';x.sample=false});c.title+=' (copy)';r.list.splice(r.list.indexOf(r.n)+1,0,c);fresh.add(c.id);save();render();toast('Duplicated',true)},
+   del:()=>del(id)})[b.dataset.m]();
+});
+menu.addEventListener('keydown',e=>{
+ const bs=[...menu.querySelectorAll('button')],i=bs.indexOf(document.activeElement);
+ if(e.key==='ArrowDown'){e.preventDefault();bs[(i+1)%bs.length].focus()}
+ else if(e.key==='ArrowUp'){e.preventDefault();bs[(i-1+bs.length)%bs.length].focus()}
+ else if(e.key==='Escape'){const id=menuFor;closeMenu();liOf(id)?.querySelector('.more')?.focus()}
+});
+document.addEventListener('pointerdown',e=>{if(!menu.hidden&&!e.target.closest('#menu,.more'))closeMenu();if(!$('#fpanel').hidden&&!e.target.closest('.fwrap'))setFilters(false)});
+addEventListener('scroll',closeMenu,{passive:true});addEventListener('resize',closeMenu);
+
+/* clicks in the tree and backlog */
+function treeClick(e){
  const b=e.target.closest('[data-a]');if(!b)return;
+ if(b.dataset.a==='sortscore')return sortByScore();
  const li=b.closest('.nd');if(!li)return;
  const id=li.dataset.id;
- ({done:()=>complete(id,li,b),sel:()=>{sel=sel===id?null:id;render()},tog:()=>toggle(id,li),add:()=>sheet('add',id),edit:()=>sheet('edit',id),del:()=>del(id),step:()=>stepTask(id,1),pick:()=>pickTask(id)})[b.dataset.a]();
+ ({done:()=>complete(id,li,b),tog:()=>toggle(id,li),edit:()=>sheet('edit',id),menu:()=>openMenu(id,b)})[b.dataset.a]?.();
+}
+$('#tree').addEventListener('click',treeClick);
+$('#v-backlog').addEventListener('click',treeClick);
+for(const v of ['week','pipe'])$('#v-'+v).addEventListener('click',e=>{
+ const b=e.target.closest('[data-a]');if(!b)return;
+ if(b.dataset.a==='carry')return carryOver();
+ if(b.dataset.a==='cad'){S.perWeek=+b.dataset.n;save();render();return}
+ const id=b.closest('[data-id]')?.dataset.id;if(!id)return;
+ ({step:()=>stepTask(id,1),back:()=>stepTask(id,-1),pick:()=>pickTask(id)})[b.dataset.a]?.();
 });
 
+/* drag to reorder siblings */
+let dragId=null;
+const clearDrop=()=>document.querySelectorAll('.drop-before,.drop-after,.dragging').forEach(x=>x.classList.remove('drop-before','drop-after','dragging'));
+document.addEventListener('dragstart',e=>{
+ const row=e.target.closest?.('.row[draggable=true]');if(!row)return;
+ const li=row.parentElement;dragId=li.dataset.id;li.classList.add('dragging');closeMenu();
+ e.dataTransfer.effectAllowed='move';e.dataTransfer.setData('text/x-branchline',dragId);
+});
+document.addEventListener('dragover',e=>{
+ if(!dragId)return;
+ const row=e.target.closest?.('.row[draggable=true]');if(!row)return;
+ const li=row.parentElement,src=liOf(dragId);
+ if(!src||li===src||li.parentElement!==src.parentElement)return;
+ e.preventDefault();e.dataTransfer.dropEffect='move';
+ const r=row.getBoundingClientRect(),after=e.clientY>r.top+r.height/2;
+ document.querySelectorAll('.drop-before,.drop-after').forEach(x=>{if(x!==li)x.classList.remove('drop-before','drop-after')});
+ li.classList.toggle('drop-after',after);li.classList.toggle('drop-before',!after);
+});
+document.addEventListener('drop',e=>{
+ if(!dragId)return;
+ const li=document.querySelector('.drop-before,.drop-after');
+ if(li){
+  e.preventDefault();
+  const after=li.classList.contains('drop-after'),r=find(dragId),t=find(li.dataset.id);
+  if(r&&t&&r.list===t.list){
+   snap();const list=r.list;list.splice(list.indexOf(r.n),1);list.splice(list.indexOf(t.n)+(after?1:0),0,r.n);
+   if(r.parent)touch(r.parent);save();
+  }
+ }
+ dragId=null;clearDrop();render();
+});
+document.addEventListener('dragend',()=>{dragId=null;clearDrop()});
+
 /* sheet */
-const dlg=$('#sheet');let mode='goal',target=null;
-function sheet(m,id){
- mode=m;target=id||null;
+const dlg=$('#sheet');let mode='goal',target=null,draftRefs=[],tplApplied=null;
+function fillTemplates(){
+ const mine=S.templates,b=BUILTIN;
+ $('#ftpl').innerHTML='<option value="">Blank</option>'+(mine.length?`<optgroup label="Your templates">${mine.map(t=>`<option value="${esc(t.id)}">${esc(t.name)}</option>`).join('')}</optgroup>`:'')+`<optgroup label="Built in">${b.map(t=>`<option value="${esc(t.id)}">${esc(t.name)}</option>`).join('')}</optgroup>`;
+}
+function sheet(m,id,opt={}){
+ closeMenu();
+ mode=m;target=id||null;tplApplied=null;
  const n=id?find(id).n:null;
- $('#fh').textContent=m==='goal'?'New goal':m==='add'?'New subtask':'Edit task';
+ const top=m==='goal'||m==='edit'&&!find(id).parent;
+ $('#fh').textContent=m==='goal'?(S.view==='backlog'?'New idea':'New goal'):m==='add'?'New subtask':opt.schedule?'Schedule':'Edit';
  $('#fc').textContent=m==='add'?'Branching from “'+n.title+'”':'';
  $('#fc').style.display=m==='add'?'':'none';
+ $('#ftplw').style.display=$('#ftpln').style.display=m==='goal'?'':'none';
+ fillTemplates();$('#ftpl').value='';$('#ftpln').textContent='';$('#ftpldel').hidden=true;
  $('#ft').value=m==='edit'?n.title:'';
  $('#fd').value=m==='edit'?n.desc:'';
- $('#fdue').value=m==='edit'?n.due:(m==='goal'?plus(14):'');
+ $('#fdue').value=m==='edit'?n.due:(m==='goal'&&S.view!=='backlog'?plus(14):'');
+ $('#fdueh').textContent=top?'· leave empty to keep it in the backlog':'· optional for subtasks';
  const p=m==='edit'?n.pri:m==='add'?n.pri:3;
  document.querySelectorAll('[name=pri]').forEach(r=>r.checked=+r.value===+p);
  const pl=m==='edit'?n.pillar:'';
  document.querySelectorAll('[name=pil]').forEach(r=>r.checked=r.value===pl);
- $('#fst').value=m==='edit'?n.stage:(m==='add'&&n&&n.pillar||m==='add'&&n&&n.stage?'idea':'');
+ $('#fst').value=m==='edit'?n.stage:(m==='add'&&(M.pillarOf(n,path(n.id)||[])||n.stage)?'idea':'');
+ draftRefs=m==='edit'?n.refs.map(r=>({...r})):[];drawRefs();$('#flink').value='';
  $('#frm').style.display=m==='edit'?'':'none';
  $('#fok').textContent=m==='edit'?'Save':'Add';
- dlg.showModal();setTimeout(()=>$('#ft').focus(),60);
+ dlg.showModal();
+ setTimeout(()=>{if(opt.schedule){$('#fdue').value=$('#fdue').value||plus(7);$('#fdue').focus()}else $('#ft').focus()},60);
 }
-$('#fm').addEventListener('submit',e=>{
+$('#ftpl').addEventListener('change',()=>{
+ const t=templates().find(x=>x.id===$('#ftpl').value);
+ const prevName=tplApplied?.name;tplApplied=t||null;
+ $('#ftpldel').hidden=!t||t.builtIn;
+ if(!t){$('#ftpln').textContent='';return}
+ if(!$('#ft').value.trim()||$('#ft').value===prevName)$('#ft').value=t.name;
+ if(!$('#fd').value.trim()||$('#fd').value===templates().find(x=>x.name===prevName)?.desc)$('#fd').value=t.desc||'';
+ document.querySelectorAll('[name=pil]').forEach(r=>r.checked=r.value===(t.pillar||''));
+ $('#ftpln').textContent=`Adds ${t.kids.length} subtasks: ${t.kids.slice(0,4).map(k=>k.title).join(', ')}${t.kids.length>4?'…':''}. With a date, subtasks get dates around it.`;
+});
+$('#ftpldel').onclick=()=>{const id=$('#ftpl').value;S.templates=S.templates.filter(t=>t.id!==id);save();fillTemplates();$('#ftpl').value='';$('#ftpldel').hidden=true;$('#ftpln').textContent='';tplApplied=null;toast('Template removed')};
+$('#fnodate').onclick=()=>{$('#fdue').value=''};
+
+function drawRefs(){
+ $('#frefs').innerHTML=draftRefs.map((r,i)=>r.type==='img'
+  ?`<span class="ri"><img src="${esc(r.src)}" alt="Reference image ${i+1}" data-zoom="${i}"><button type="button" data-rm="${i}" aria-label="Remove image">✕</button></span>`
+  :`<span class="rk">🔗<a href="${esc(r.url)}" target="_blank" rel="noopener" title="${esc(r.url)}">${esc(r.label||r.url)}</a><button type="button" data-rm="${i}" aria-label="Remove link">✕</button></span>`).join('');
+}
+$('#frefs').addEventListener('click',e=>{
+ const rm=e.target.closest('[data-rm]');if(rm){draftRefs.splice(+rm.dataset.rm,1);drawRefs();return}
+ const z=e.target.closest('[data-zoom]');if(z)lightbox(draftRefs[+z.dataset.zoom].src);
+});
+function addLink(raw){
+ let url=String(raw||'').trim();if(!url)return false;
+ if(!/^https?:\/\//i.test(url))url='https://'+url;
+ let label;try{const u=new URL(url);label=u.hostname.replace(/^www\./,'')+(u.pathname.length>1?u.pathname.replace(/\/$/,''):'');}catch(e){toast('That doesn’t look like a link');return false}
+ draftRefs.push({type:'link',url,label:label.length>48?label.slice(0,47)+'…':label});drawRefs();return true;
+}
+$('#flinkb').onclick=()=>{if(addLink($('#flink').value))$('#flink').value=''};
+$('#flink').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('#flinkb').click()}});
+$('#fimgb').onclick=()=>$('#fimg').click();
+$('#fimg').addEventListener('change',e=>{addImages([...e.target.files]);e.target.value=''});
+async function addImages(files){
+ files=files.filter(f=>/^image\//.test(f.type));if(!files.length)return;
+ for(const f of files){
+  try{
+   let src;
+   if(bridge){const ext=(f.name.split('.').pop()||f.type.split('/')[1]||'png');src=await bridge.saveImage(new Uint8Array(await f.arrayBuffer()),/^[a-z0-9]{2,5}$/i.test(ext)?ext:f.type.split('/')[1])}
+   else src=await shrink(f); // browser fallback: small data URL
+   draftRefs.push({type:'img',src});drawRefs();
+  }catch(err){toast('Couldn’t add that image')}
+ }
+}
+function shrink(f){return new Promise((res,rej)=>{const im=new Image();im.onload=()=>{const k=Math.min(1,480/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=im.width*k;c.height=im.height*k;c.getContext('2d').drawImage(im,0,0,c.width,c.height);res(c.toDataURL('image/jpeg',.8))};im.onerror=rej;im.src=URL.createObjectURL(f)})}
+dlg.addEventListener('paste',e=>{
+ const files=[...(e.clipboardData?.files||[])];
+ if(files.some(f=>/^image\//.test(f.type))){e.preventDefault();addImages(files)}
+ else if(document.activeElement!==$('#flink')&&!/INPUT|TEXTAREA/.test(document.activeElement.tagName)){const t=e.clipboardData.getData('text');if(/^https?:\/\//.test(t))addLink(t)}
+});
+const fm=$('#fm');
+fm.addEventListener('dragover',e=>{if(dragId)return;e.preventDefault();fm.classList.add('drop')});
+fm.addEventListener('dragleave',e=>{if(!fm.contains(e.relatedTarget))fm.classList.remove('drop')});
+fm.addEventListener('drop',e=>{
+ if(dragId)return;e.preventDefault();e.stopPropagation();fm.classList.remove('drop');
+ const files=[...e.dataTransfer.files];
+ if(files.length)addImages(files);else{const u=e.dataTransfer.getData('text/uri-list')||e.dataTransfer.getData('text');if(u)addLink(u.split('\n')[0])}
+});
+
+fm.addEventListener('submit',e=>{
  e.preventDefault();
  const title=$('#ft').value.trim();if(!title)return;
  const pri=+(document.querySelector('[name=pri]:checked')||{value:4}).value;
  const desc=$('#fd').value.trim(),due=$('#fdue').value;
  const pillar=(document.querySelector('[name=pil]:checked')||{value:''}).value,stage=$('#fst').value;
+ const refs=draftRefs.slice();
  snap();let nid;
- if(mode==='edit'){const t=find(target).n;Object.assign(t,{title,desc,due,pri,pillar,stage});if(stage==='posted')t.done=true;nid=target}
- else{const n=mk(title,pri,due,desc,[],stage==='posted',{pillar,stage});nid=n.id;fresh.add(nid);
-  if(mode==='goal')S.goals.push(n);else{const p=find(target).n;p.kids.push(n);p.shut=false;if(p.done)path(nid)?.forEach(a=>a.done=false)}
-  if(S.hide&&false);}
- if(mode!=='edit'){const pa=path(nid)||[];pa.forEach(a=>{a.done=false})}
- sel=null;save();dlg.close();render();
- const el=document.querySelector(`.nd[data-id="${CSS.escape(nid)}"]`);
+ if(mode==='edit'){
+  const t=find(target).n,wasDated=!!t.due;Object.assign(t,{title,desc,due,pri,pillar,stage,refs});touch(t);if(stage==='posted')t.done=true;nid=target;
+  if(!find(target).parent&&wasDated!==!!due){S.view=due?'tree':'backlog';}
+ }else{
+  const n=node0(title,{pri,due,desc,done:stage==='posted',pillar,stage,refs});nid=n.id;fresh.add(nid);
+  if(mode==='goal'){
+   if(tplApplied){const r=M.fromTemplate(tplApplied,due,(t,f)=>node0(t,f));n.kids=r.kids;if(!pillar)n.pillar=r.pillar;n.kids.forEach(k=>fresh.add(k.id))}
+   S.goals.push(n);
+   if(!due&&S.view==='tree')S.view='backlog';
+   if(due&&S.view==='backlog')S.view='tree';
+  }else{const p=find(target).n;p.kids.push(n);p.shut=false;touch(p)}
+  (path(nid)||[]).forEach(a=>{a.done=false});
+ }
+ save();dlg.close();render();
+ const el=liOf(nid);
  if(el){el.scrollIntoView({block:'center',behavior:calm.matches?'auto':'smooth'});el.classList.add('flash')}
- toast(mode==='edit'?'Saved':'Added: '+title,true);
+ toast(mode==='edit'?(due&&!find(nid).parent&&S.view==='tree'?'Scheduled':'Saved'):(mode==='goal'&&!due?'Added to backlog: ':'Added: ')+(mode==='edit'?'':title),true);
 });
 $('#fx').onclick=()=>dlg.close();
 $('#frm').onclick=()=>{dlg.close();del(target)};
 dlg.addEventListener('click',e=>{if(e.target===dlg)dlg.close()});
 
+function lightbox(src){const d=document.createElement('div');d.id='lb';d.innerHTML=`<img src="${esc(src)}" alt="">`;d.onclick=()=>d.remove();document.body.appendChild(d)}
+
 /* toolbar */
 const P=[[1,'var(--p1)'],[2,'var(--p2)'],[3,'var(--p3)'],[4,'var(--p4)']];
 $('#chips').innerHTML=P.map(([p,c])=>`<button class="chip" data-p="${p}" style="--c:${c}" aria-pressed="false" aria-label="Priority ${p}"><i></i>P${p}</button>`).join('');
+$('#chips').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;const p=+b.dataset.p;pris.has(p)?pris.delete(p):pris.add(p);b.setAttribute('aria-pressed',pris.has(p));render()});
 $('#pills').innerHTML=M.PILLARS.map(p=>`<button class="chip pchip${p==='adventure'?' adv':''}" data-l="${p}" aria-pressed="false"><i></i>${M.PILLAR_NAMES[p]}</button>`).join('');
 $('#pills').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;const p=b.dataset.l;pils.has(p)?pils.delete(p):pils.add(p);b.setAttribute('aria-pressed',pils.has(p));render()});
-document.querySelector('.views').addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(!b||b.dataset.v===S.view)return;S.view=b.dataset.v;sel=null;save();if(S.view==='tree')S.goals.forEach(g=>fresh.add(g.id));render()});
-$('#chips').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;const p=+b.dataset.p;pris.has(p)?pris.delete(p):pris.add(p);b.setAttribute('aria-pressed',pris.has(p));render()});
+function setFilters(open){$('#fpanel').hidden=!open;$('#fbtn').setAttribute('aria-expanded',open)}
+$('#fbtn').onclick=()=>setFilters($('#fpanel').hidden);
+$('#fclear').onclick=()=>{pris.clear();pils.clear();S.hide=false;$('#hide').checked=false;document.querySelectorAll('#fpanel .chip').forEach(b=>b.setAttribute('aria-pressed','false'));save();render()};
+document.querySelector('.views').addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(!b||b.dataset.v===S.view)return;S.view=b.dataset.v;save();if(S.view==='tree'||S.view==='backlog')S.goals.forEach(g=>fresh.add(g.id));render()});
 $('#q').addEventListener('input',e=>{q=e.target.value.trim().toLowerCase();render()});
 $('#hide').checked=!!S.hide;
 $('#hide').addEventListener('change',e=>{S.hide=e.target.checked;save();S.goals.forEach(g=>fresh.add(g.id));render()});
 $('#newg').onclick=()=>sheet('goal');
 $('#tu').onclick=()=>{$('#toast').classList.remove('on');undo()};
-$('#reset').onclick=()=>{snap();const h=S.hide,v=S.view;S=sample();S.hide=h;S.view=v;all().forEach(n=>fresh.add(n.id));save();render();toast('Sample restored',true)};
+$('#clr').onclick=()=>{snap();M.clearSamples(S.goals);save();render();toast('Examples cleared. Your own tasks stayed.',true)};
+function loadExample(){const keep={hide:S.hide,perWeek:S.perWeek,templates:S.templates};const ex=sample();S={...ex,...keep,goals:[...S.goals.filter(g=>!g.sample),...ex.goals],view:'tree'};all().forEach(n=>fresh.add(n.id));save();render()}
+$('#reset').onclick=()=>{snap();loadExample();toast('Example loaded',true)};
 document.addEventListener('keydown',e=>{
  if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'&&!/INPUT|TEXTAREA/.test(e.target.tagName)){e.preventDefault();undo();return}
+ if(e.key==='Escape'){closeMenu();setFilters(false);document.getElementById('lb')?.remove()}
  if(/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)||dlg.open||e.ctrlKey||e.metaKey||e.altKey)return;
  if(e.key==='n'){e.preventDefault();sheet('goal')}
- else if(['1','2','3'].includes(e.key)){document.querySelector(`.views [data-v="${['tree','week','pipe'][+e.key-1]}"]`).click()}
+ else if(['1','2','3','4'].includes(e.key)){document.querySelector(`.views [data-v="${VIEWS[+e.key-1]}"]`).click()}
  else if(e.key==='/'){e.preventDefault();$('#q').focus()}
+ else if(e.key==='f'){e.preventDefault();setFilters($('#fpanel').hidden)}
  else if(e.key==='h'){$('#hide').click()}
- else if(e.key==='Escape'&&sel){sel=null;render()}
 });
+
+/* first run */
+const wel=$('#welcome');
+$('#wex').onclick=()=>{wel.close();loadExample()};
+$('#wblank').onclick=()=>{wel.close();S=blank();save();render();toast('Blank slate. Press + New to add your first idea.')};
+wel.addEventListener('cancel',e=>e.preventDefault());
 
 all().forEach(n=>fresh.add(n.id));
 render();
+if(firstRun)wel.showModal();
 }
 </script>
+
 </body>
 </html>

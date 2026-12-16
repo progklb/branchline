@@ -240,7 +240,7 @@ main{padding:26px 0 120px}
 .slot .in{font-size:13px;color:var(--mute)}
 .slot .mt{margin:0}
 .slot.posted .st{text-decoration:line-through;opacity:.55}
-.stepper{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:3px;margin-top:auto}
+.stepper{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:3px;margin-top:auto}
 .stepper span{height:6px;border-radius:3px;background:var(--branch);transition:background .3s}
 .stepper span.on{background:var(--pc,var(--ink))}
 .slab{display:flex;justify-content:space-between;font-size:12px;color:var(--mute);font-weight:600}
@@ -269,7 +269,7 @@ main{padding:26px 0 120px}
 .rv{background:color-mix(in srgb,var(--ink) 4%,transparent);border-radius:14px;padding:12px 14px}
 .rv p{margin:0 0 8px;font-size:14px}
 /* pipeline */
-.cols{display:grid;grid-template-columns:repeat(5,minmax(160px,1fr));gap:10px;overflow-x:auto;padding-bottom:10px}
+.cols{display:grid;grid-template-columns:repeat(6,minmax(140px,1fr));gap:10px;overflow-x:auto;padding-bottom:10px}
 .col{background:color-mix(in srgb,var(--ink) 4%,transparent);border-radius:14px;padding:10px;min-height:220px}
 .col h4{margin:2px 2px 10px;font-size:14px;font-weight:800;display:flex;justify-content:space-between}
 .col h4 span{color:var(--mute);font-weight:600}
@@ -333,6 +333,36 @@ main{padding:26px 0 120px}
 .wkh{display:flex;flex-wrap:wrap;align-items:flex-end;gap:10px}
 .slots{grid-template-columns:repeat(var(--n,3),minmax(0,1fr))}
 .slots.n1{max-width:420px}.slots.n2{max-width:700px}
+/* pillar balance */
+.lnk{border:0;background:none;color:var(--p3);text-decoration:underline;font:inherit;font-size:13px;font-weight:500;padding:0 0 0 6px;cursor:pointer}
+.bal{display:grid;gap:8px}
+.br{display:grid;grid-template-columns:150px minmax(120px,1fr) auto auto;align-items:center;gap:14px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 14px;font-size:14px}
+.bn{display:flex;align-items:center;gap:8px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bn i{width:10px;height:10px;border-radius:50%;background:var(--pc);flex:none}
+.bb{position:relative;height:10px;border-radius:5px;background:color-mix(in srgb,var(--pc) 15%,transparent)}
+.bb i{position:absolute;inset:0 auto 0 0;border-radius:5px;background:var(--pc);max-width:100%;transition:width .6s}
+.bb em{position:absolute;top:-5px;bottom:-5px;width:2px;margin-left:-1px;background:var(--ink);border-radius:1px}
+.bt{color:var(--mute);white-space:nowrap}.bt b{color:var(--ink)}
+.behind{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--acc);margin-left:4px}
+.bc{color:var(--mute);font-size:13px;white-space:nowrap}
+@media(max-width:760px){.br{grid-template-columns:1fr 2fr}.bt,.bc{grid-column:span 2}}
+/* pillar settings */
+#pillars{width:min(600px,calc(100% - 20px))}
+.plist{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.pr{display:flex;align-items:center;gap:8px}
+.pr input[type=color]{width:44px;height:44px;border:1px solid var(--line);border-radius:12px;padding:4px;background:var(--bg);flex:none;cursor:pointer}
+.pr input[type=text]{flex:1;font-size:16px;border:1px solid var(--line);background:var(--bg);border-radius:12px;padding:0 12px;height:44px;min-width:0}
+.tg2{display:flex!important;align-items:center;gap:4px;font-weight:600;color:var(--mute)}
+.tg2 input{width:72px;height:44px;border:1px solid var(--line);background:var(--bg);border-radius:12px;padding:0 8px;font-size:16px;text-align:right}
+.mv{display:flex;gap:2px}
+.pr button{height:44px;min-width:36px;border:1px solid var(--line);background:none;border-radius:10px;font-weight:700;color:var(--mute)}
+.pr button:disabled{opacity:.3}
+.pr .pdel{color:var(--acc)}
+.pr.gone{background:color-mix(in srgb,var(--acc) 8%,transparent);border-radius:12px;padding:8px 10px;justify-content:space-between;font-size:14px}
+.pr.gone select{font-size:14px;border:1px solid var(--line);border-radius:8px;padding:4px;background:var(--bg)}
+.pr.gone button{padding:0 12px;color:var(--ink);font-weight:600}
+.padd{justify-self:start;height:40px;border:1px dashed var(--branch);background:none;border-radius:10px;padding:0 14px;font-weight:600}
+.ptotal{margin:0;font-size:13px;color:var(--mute)}
 /* lightbox */
 dialog#lb{width:100vw;height:100vh;max-width:none;max-height:none;margin:0;padding:0;border-radius:0;background:transparent;box-shadow:none;overflow:hidden;cursor:zoom-out}
 dialog#lb[open]{display:grid;place-items:center;animation:open .2s}
@@ -360,7 +390,7 @@ form input[type=text],form input[type=date],form textarea{font-size:16px;font-we
 form textarea{min-height:84px;resize:vertical}
 .seg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
 .seg label{display:block}
-.seg3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.seg3{display:flex;flex-wrap:wrap}.seg3 label{flex:1 1 110px}
 form select{font-size:16px;font-weight:400;border:1px solid var(--line);background:var(--bg);border-radius:12px;padding:10px 12px;min-height:44px;width:100%}
 .seg input{position:absolute;opacity:0}
 .seg span{display:flex;align-items:center;justify-content:center;gap:6px;height:44px;border-radius:12px;border:1px solid var(--line);font-weight:600;cursor:pointer;transition:background .2s,color .2s}
@@ -417,14 +447,10 @@ form.drop{outline:3px dashed var(--acc);outline-offset:-8px}
       <div class="add"><input type="text" id="flink" placeholder="Paste a link (Instagram post, article, map…)" autocomplete="off"><button type="button" id="flinkb">Add link</button><button type="button" class="imgb" id="fimgb">+ Image</button><input type="file" id="fimg" accept="image/*" multiple hidden></div>
     </div>
     <label>Date <span class="duehint" id="fdueh"></span><span class="dueRow"><input type="date" id="fdue"><button type="button" id="fnodate">No date</button></span></label>
-    <div><div style="font-size:14px;font-weight:600;margin-bottom:5px">Pillar</div>
-      <div class="seg seg3">
-        <label style="--c:var(--p4)"><input type="radio" name="pil" value=""><span>None</span></label>
-        <label style="--c:var(--port)"><input type="radio" name="pil" value="portfolio"><span>Portfolio</span></label>
-        <label style="--c:var(--adv)"><input type="radio" name="pil" value="adventure"><span>Adventure</span></label>
-      </div>
+    <div><div style="font-size:14px;font-weight:600;margin-bottom:5px">Pillar <button type="button" class="lnk" id="fpiledit">Edit pillars</button></div>
+      <div class="seg seg3" id="fpil"></div>
     </div>
-    <label>Stage<select id="fst"><option value="">Not a post (no stage)</option><option value="idea">Idea</option><option value="edited">Edited</option><option value="captioned">Captioned</option><option value="scheduled">Scheduled</option><option value="posted">Posted</option></select></label>
+    <label>Stage<select id="fst"><option value="">Not a post (no stage)</option><option value="idea">Idea (not shot yet)</option><option value="shot">Shot (in the archive, not edited)</option><option value="edited">Edited</option><option value="captioned">Captioned</option><option value="scheduled">Scheduled</option><option value="posted">Posted</option></select></label>
     <div><div style="font-size:14px;font-weight:600;margin-bottom:5px">Priority</div>
       <div class="seg">
         <label class="p1"><input type="radio" name="pri" value="1"><span>P1</span></label>
@@ -451,6 +477,16 @@ form.drop{outline:3px dashed var(--acc);outline-offset:-8px}
   </div>
 </dialog>
 <dialog id="lb" aria-label="Image viewer"><img id="lbimg" alt=""><button class="lbx" data-lb="x" aria-label="Close">✕</button><button class="lbnav lbp" data-lb="-1" aria-label="Previous image">‹</button><button class="lbnav lbnx" data-lb="1" aria-label="Next image">›</button><div id="lbn"></div></dialog>
+<dialog id="pillars">
+  <form id="pfm" method="dialog">
+    <h2>Pillars</h2>
+    <p class="ctx" style="margin:0">Each task can have one pillar. Give each a target share of your posts: This week shows how you're tracking, and suggestions favour pillars that are behind. Use 0% for a pillar that shouldn't count.</p>
+    <ul class="plist" id="plist"></ul>
+    <button type="button" class="padd" id="padd">+ Add pillar</button>
+    <p class="ptotal" id="ptotal"></p>
+    <div class="fb"><button type="button" id="pcancel">Cancel</button><button type="submit" class="ok">Save</button></div>
+  </form>
+</dialog>
 <div id="menu" role="menu" hidden></div>
 <div id="toast" role="status"><span id="tm"></span><button id="tu">Undo</button></div>
 <div class="wrap"><div class="foot"><span>Keys: 1–4 switch view · N new · / search · F filters · Ctrl+Z undo</span><button id="reset">Load the example again</button></div></div>
@@ -506,14 +542,16 @@ function sample(){
  mk('Café owners portrait series',1,'','Environmental portraits of local café owners. Good for brand work.',[],false,{pillar:'portfolio',stage:'idea'}),
  mk('Waterfall long exposures',3,'','After good rain. ND filter, tripod, wellies.',[],false,{pillar:'adventure',stage:'idea'}),
  mk('Coffee table book: Trails',2,'','A book of the best trail photos so far.',[mk('Gather the candidate pool',3),mk('Rough sequence and chapters',2)],false,{pillar:'portfolio'}),
+ mk('Old harbour street set',2,'','Archive shots from a city walk last spring. Black and white.',[],false,{pillar:'portfolio',stage:'shot'}),
+ mk('Autumn leaves close-ups',3,'','Shot last month, still to edit.',[],false,{pillar:'adventure',stage:'shot'}),
  mk('Night sky over the campsite',4,'','',[],false,{pillar:'adventure',stage:'idea'}),
  mk('Sell the old 24-70',4,'','Clean, photograph, list.'),
  mk('New-moon astro timelapse',3,'','',[mk('Check moon calendar',4,'','',[],true),mk('Test intervalometer settings',3)],false,{pillar:'adventure'}),
  ];
  M.walk(goals,n=>{M.migrate(n);n.sample=true});
- return{v:3,hide:false,view:'tree',perWeek:3,templates:[],goals};
+ return{v:3,hide:false,view:'tree',perWeek:3,templates:[],pillars:M.normPillars(),goals};
 }
-const blank=()=>({v:3,hide:false,view:'backlog',perWeek:3,templates:[],goals:[]});
+const blank=()=>({v:3,hide:false,view:'backlog',perWeek:3,templates:[],pillars:M.normPillars(),goals:[]});
 
 let S=null;
 try{S=JSON.parse(localStorage.getItem(K))}catch(e){}
@@ -529,6 +567,7 @@ function normalise(){
  if(!VIEWS.includes(S.view))S.view='tree';
  if(![1,2,3].includes(S.perWeek))S.perWeek=3;
  if(!Array.isArray(S.templates))S.templates=[];
+ S.pillars=M.normPillars(S.pillars);
 }
 normalise();
 const save=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){toast('Could not save. Storage may be full.')}};
@@ -546,7 +585,10 @@ const filt=()=>!!q||pris.size>0||pils.size>0;
 const selfMatch=(n,ps=[])=>(!q||(n.title+' '+n.desc).toLowerCase().includes(q))&&(!pris.size||pris.has(+n.pri))&&(!pils.size||pils.has(M.pillarOf(n,ps)));
 const show=(n,ps=[])=>!(S.hide&&n.done)&&(selfMatch(n,ps)||n.kids.some(k=>show(k,[...ps,n])));
 const pathText=ps=>ps.length?'in '+ps.map(p=>p.title).join(' › '):'';
-const pill=p=>p?`<span class="pl ${p}">${M.PILLAR_NAMES[p]}</span>`:'';
+const pil=id=>S.pillars.find(p=>p.id===id);
+const pc=id=>pil(id)?.color||'var(--branch)';
+const pill=id=>{const p=pil(id);return p?`<span class="pl" style="--pc:${p.color}">${esc(p.name)}</span>`:''};
+let BEHIND=new Set();
 const stageChip=n=>{if(!n.stage)return'';const i=M.STAGES.indexOf(n.stage);return`<span class="sg ${n.stage}"><i>${M.STAGES.map((_,j)=>`<u class="${j<=i?'on':''}"></u>`).join('')}</i>${M.STAGE_NAMES[n.stage]}</span>`};
 const backlogGoals=()=>S.goals.filter(g=>!g.due);
 const datedGoals=()=>S.goals.filter(g=>g.due);
@@ -582,7 +624,7 @@ function node(n,goal,delay,ps=[],ctx={}){
  if(goal&&ctx.pin){const pd=n.due?parse(n.due):null;pin=`<div class="pin">${n.done?'<b>✓</b>':pd?`<b>${pd.getDate()}</b><span>${MS[pd.getMonth()]}</span>`:'<b>·</b><span>later</span>'}</div>`}
  const ring=t?`<span class="pr${d===t?' full':''}"><svg class="rg" viewBox="0 0 20 20"><circle cx="10" cy="10" r="8"/><circle class="f" cx="10" cy="10" r="8" style="stroke-dashoffset:${(50.27*(1-d/t)).toFixed(2)}"/></svg>${d}/${t}</span>`:'';
  let sc='';
- if(ctx.score&&!n.done){const r=M.score(n,ps,T);sc=`<span class="bsc" title="Score ${r.score}/3: ${r.reasons.join(', ')||'none'}">${[0,1,2].map(j=>`<u class="${j<r.score?'on':''}"></u>`).join('')}</span>`}
+ if(ctx.score&&!n.done){const r=M.score(n,ps,T,BEHIND);sc=`<span class="bsc" title="Score ${r.score}/3: ${r.reasons.join(', ')||'none'}">${[0,1,2].map(j=>`<u class="${j<r.score?'on':''}"></u>`).join('')}</span>`}
  const meta=sc+(n.pick===WK?'<span class="pk">★ This week</span>':'')+pill(n.pillar)+stageChip(n)+chip(n,goal)+ring+(n.desc?'<span class="nt">notes</span>':'')+refsMeta(n);
  const drag=!goal||ctx.drag;
  const kh=open?`<ul class="kids">${kids.map((k,j)=>node(k,false,delay+140+j*70,[...ps,n],{})).join('')}</ul>`:'';
@@ -596,6 +638,7 @@ function render(){
  const wp=M.picks(S.goals,WK);$('#wkc').textContent=wp.filter(x=>!x.n.done).length||'';
  $('#blc').textContent=backlogGoals().filter(g=>!g.done).length||'';
  $('#clr').hidden=!M.hasSamples(S.goals);
+ BEHIND=M.balance(S.goals,S.pillars,WK).behind;
  const fc=pris.size+pils.size+(S.hide?1:0);$('#fcount').textContent=fc||'';
  ({backlog:renderBacklog,tree:renderTree,week:renderWeek,pipe:renderPipe})[S.view]();
  fresh.clear();
@@ -641,10 +684,17 @@ function stats(){
 }
 
 function fmtDay(s){const d=parse(s);return['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][d.getDay()]+' '+d.getDate()+' '+MS[d.getMonth()]}
-function mixHtml(items,label){
- const m=M.mix(items);if(m.share===null)return'';
- const pct=Math.round(m.share*100);
- return`<div class="mix"><span><b style="color:var(--ink)">${label}</b></span><span class="k" style="--c:var(--port)">Portfolio ${m.portfolio}</span><div class="mixbar" title="Target: 60% portfolio"><i style="width:${pct}%"></i><em></em></div><span class="k" style="--c:var(--adv)">Adventure ${m.adventure}</span><span>${pct}% portfolio · aim for 60%</span></div>`;
+function balanceHtml(){
+ const b=M.balance(S.goals,S.pillars,WK);
+ if(!b.rows.length)return'';
+ const pct=x=>Math.round(x*100)+'%';
+ return`<h3>Pillar balance <small>${b.posts} post${b.posts===1?'':'s'} so far, counting this week's picks · <button class="lnk" data-a="pillars">Edit pillars and targets</button></small></h3>
+ <div class="bal">${b.rows.map((r,i)=>`<div class="br" style="--pc:${r.color};animation:rise .4s ${i*60}ms both">
+  <span class="bn"><i></i>${esc(r.name)}</span>
+  <span class="bb" title="${pct(r.share)} of posts · target ${pct(r.goal)}"><i style="width:${(r.share*100).toFixed(1)}%"></i>${r.goal?`<em style="left:${(r.goal*100).toFixed(1)}%"></em>`:''}</span>
+  <span class="bt">${r.posts} post${r.posts===1?'':'s'} · <b>${pct(r.share)}</b>${r.goal?` of ${pct(r.goal)} target`:' · no target'}${r.goal&&r.deficit>0.001?' <span class="behind">behind</span>':''}</span>
+  <span class="bc" title="Tasks done in this pillar">${r.done}/${r.tasks} tasks done</span>
+ </div>`).join('')}</div>`;
 }
 function renderWeek(){
  const allp=M.picks(S.goals,WK),wp=allp.filter(x=>selfMatch(x.n,x.parents));
@@ -654,28 +704,27 @@ function renderWeek(){
   const x=wp[i];
   if(!x){slots.push(`<div class="slot empty" style="--d:${i*90}ms"><b>${i+1}</b>Pick ${i?'another':'one'} from the list below</div>`);continue}
   const {n,parents}=x,pl=M.pillarOf(n,parents),si=M.STAGES.indexOf(n.stage),nx=M.STAGES[si+1];
-  slots.push(`<div class="slot ${pl} ${n.stage}" data-id="${esc(n.id)}" style="--d:${i*90}ms">
+  slots.push(`<div class="slot ${n.stage}" style="--pc:${pc(pl)};--d:${i*90}ms" data-id="${esc(n.id)}">
    <div class="mt">${pill(pl)}${chip(n,false)}${refsMeta(n)}</div>
    <div class="st">${esc(n.title)}</div><div class="in">${esc(pathText(parents))}</div>
-   <div><div class="slab"><span>${n.stage?M.STAGE_NAMES[n.stage]:'Not started'}</span><span>${Math.max(si+1,0)}/5</span></div>
+   <div><div class="slab"><span>${n.stage?M.STAGE_NAMES[n.stage]:'Not started'}</span><span>${Math.max(si+1,0)}/${M.STAGES.length}</span></div>
    <div class="stepper">${M.STAGES.map((s,j)=>`<span class="${j<=si?'on':''}" title="${M.STAGE_NAMES[s]}"></span>`).join('')}</div></div>
    <div class="sacts"><button class="go" data-a="step" ${n.stage==='posted'?'disabled':''}>${n.stage==='posted'?'✓ Posted':'Mark '+M.STAGE_NAMES[nx||'idea']}</button>${n.stage&&n.stage!=='idea'?'<button data-a="back" aria-label="Back one stage" title="Back one stage">↩</button>':''}<button data-a="pick" aria-label="Unpick" title="Unpick">✕</button></div>
   </div>`);
  }
- const sg=M.suggestions(S.goals,T,8).filter(x=>selfMatch(x.n,x.parents));
- const W={portfolio:'Portfolio',ready:'Ready',timely:'Timely'};
+ const sg=M.suggestions(S.goals,T,8,S.pillars).filter(x=>selfMatch(x.n,x.parents));
+ const W={behind:'Behind target',ready:'Ready',timely:'Timely'};
  const sug=sg.length?sg.map((x,i)=>`<li data-id="${esc(x.n.id)}" style="animation:rise .4s ${i*50}ms both"><span class="sc" title="Score ${x.score} of 3">${[0,1,2].map(j=>`<u class="${j<x.score?'on':''}"></u>`).join('')}</span><span class="tx"><b>${esc(x.n.title)}</b><span>${pill(M.pillarOf(x.n,x.parents))} ${[x.n.stage?M.STAGE_NAMES[x.n.stage]:'',x.n.due||x.parents.length?'':'Backlog',esc(pathText(x.parents))].filter(Boolean).join(' · ')}</span></span><span class="why">${x.reasons.map(r=>`<em>${W[r]}</em>`).join('')}</span><button data-a="pick" ${full?'disabled':''}>Pick</button></li>`).join(''):'<li class="none">Nothing waiting. Give a task a stage (start with Idea) and it shows up here.</li>';
  const lp=M.picks(S.goals,LWK),lpd=lp.filter(x=>x.n.stage==='posted'),left=lp.filter(x=>x.n.stage!=='posted'&&!x.n.done);
  const rv=lp.length?`<div class="rv"><p><b>Last week you posted ${lpd.length} of ${lp.length}.</b> ${lpd.map(x=>esc(x.n.title)).join(', ')}</p>${left.length?`<p>Still open: ${left.map(x=>`${esc(x.n.title)} (${x.n.stage?M.STAGE_NAMES[x.n.stage]:'not started'})`).join(', ')}</p><div class="acts"><button data-a="carry" ${full?'disabled':''}>Carry ${left.length>1?'them':'it'} over to this week</button></div>`:'<p>Nothing left over. Nice.</p>'}</div>`:'';
- const allPosted=[];M.walk(S.goals,(n,parents)=>{if(n.stage==='posted')allPosted.push({n,parents})});
  $('#v-week').innerHTML=`<div class="wk">
   <div class="wkh"><div><h2>Week of ${fmtDay(WK)}</h2></div>
    <div class="cad">Posts per week <span class="seg">${[1,2,3].map(k=>`<button data-a="cad" data-n="${k}" aria-pressed="${S.perWeek===k}">${k}</button>`).join('')}</span></div></div>
-  <p class="lede">${S.perWeek===1?'One post this week.':S.perWeek===2?'Two posts this week.':'Three posts, no more.'} Move each one through Idea → Edited → Captioned → Scheduled → Posted. If it's edited, it's good enough.</p>
+  <p class="lede">${S.perWeek===1?'One post this week.':S.perWeek===2?'Two posts this week.':'Three posts, no more.'} Move each one through Idea → Shot → Edited → Captioned → Scheduled → Posted. If it's edited, it's good enough.</p>
   <div class="slots n${N}" style="--n:${N}">${slots.join('')}</div>
-  ${mixHtml(allp,'This week')}${mixHtml(allPosted,'Everything posted')}
-  <h3>Suggestions <small>Scored on portfolio value, readiness and timing</small></h3>
+  <h3>Suggestions <small>Scored on pillars behind target, readiness and timing</small></h3>
   <ul class="sug">${sug}</ul>
+  ${balanceHtml()}
   ${rv?`<h3>Weekly review <small>${fmtDay(LWK)} to ${fmtDay(M.addDays(LWK,6))}</small></h3>${rv}`:''}
  </div>`;
 }
@@ -683,12 +732,12 @@ function renderPipe(){
  const cols=M.pipeline(S.goals);
  $('#v-pipe').innerHTML=`<div class="pp"><h2>Pipeline</h2><p class="lede">Batch by stage, not by post: clear one column at a time. Use ‹ and › to move a post.</p><div class="cols">${M.STAGES.map((s,ci)=>{
   const items=cols[s].filter(x=>selfMatch(x.n,x.parents));
-  return`<div class="col"><h4>${M.STAGE_NAMES[s]}<span>${items.length}</span></h4>${items.map((x,i)=>`<div class="cd ${M.pillarOf(x.n,x.parents)}" data-id="${esc(x.n.id)}" style="--d:${ci*60+i*40}ms"><b>${esc(x.n.title)}</b><span>${esc(pathText(x.parents))||'Backlog'}</span><nav><button data-a="back" aria-label="Back one stage" ${ci===0?'disabled':''}>‹</button>${x.n.pick===WK?'<em title="Picked this week">★ Picked</em>':''}<button data-a="step" aria-label="Forward one stage" ${ci===4?'disabled':''}>›</button></nav></div>`).join('')}</div>`}).join('')}</div></div>`;
+  return`<div class="col"><h4>${M.STAGE_NAMES[s]}<span>${items.length}</span></h4>${items.map((x,i)=>`<div class="cd" data-id="${esc(x.n.id)}" style="--pc:${pc(M.pillarOf(x.n,x.parents))};--d:${ci*60+i*40}ms"><b>${esc(x.n.title)}</b><span>${esc(pathText(x.parents))||(x.n.due?fmtDay(x.n.due):'Backlog')}</span><nav><button data-a="back" aria-label="Back one stage" ${ci===0?'disabled':''}>‹</button>${x.n.pick===WK?'<em title="Picked this week">★</em>':''}<button data-a="step" aria-label="Forward one stage" ${ci===M.STAGES.length-1?'disabled':''}>›</button></nav></div>`).join('')}</div>`}).join('')}</div></div>`;
 }
 
 /* actions */
-function snap(){hist.push(JSON.stringify(S.goals));if(hist.length>40)hist.shift()}
-function undo(){if(!hist.length)return toast('Nothing to undo');S.goals=JSON.parse(hist.pop());save();render();toast('Undone')}
+function snap(){hist.push(JSON.stringify({goals:S.goals,pillars:S.pillars}));if(hist.length>40)hist.shift()}
+function undo(){if(!hist.length)return toast('Nothing to undo');const h=JSON.parse(hist.pop());S.goals=h.goals;S.pillars=h.pillars;drawPillChips();save();render();toast('Undone')}
 let tt;
 function toast(msg,canUndo){$('#tm').textContent=msg;$('#tu').style.display=canUndo?'':'none';$('#toast').classList.add('on');clearTimeout(tt);tt=setTimeout(()=>$('#toast').classList.remove('on'),4500)}
 
@@ -763,7 +812,7 @@ function saveTemplate(id){
 function sortByScore(){
  snap();
  const bl=backlogGoals(),rest=datedGoals();
- const key=g=>[-(g.done?-1:M.score(g,[],T).score),+g.pri||4];
+ const key=g=>[-(g.done?-1:M.score(g,[],T,BEHIND).score),+g.pri||4];
  bl.sort((a,b)=>{const x=key(a),y=key(b);return x[0]-y[0]||x[1]-y[1]});
  S.goals=[...bl,...rest];save();bl.forEach(g=>fresh.add(g.id));render();toast('Backlog ranked by score',true);
 }
@@ -823,6 +872,7 @@ $('#v-backlog').addEventListener('click',treeClick);
 for(const v of ['week','pipe'])$('#v-'+v).addEventListener('click',e=>{
  const b=e.target.closest('[data-a]');if(!b)return;
  if(b.dataset.a==='carry')return carryOver();
+ if(b.dataset.a==='pillars')return pillarSheet();
  if(b.dataset.a==='cad'){S.perWeek=+b.dataset.n;save();render();return}
  const id=b.closest('[data-id]')?.dataset.id;if(!id)return;
  ({step:()=>stepTask(id,1),back:()=>stepTask(id,-1),pick:()=>pickTask(id)})[b.dataset.a]?.();
@@ -883,8 +933,7 @@ function sheet(m,id,opt={}){
  $('#fdueh').textContent=top?'· leave empty to keep it in the backlog':'· optional for subtasks';
  const p=m==='edit'?n.pri:m==='add'?n.pri:3;
  document.querySelectorAll('[name=pri]').forEach(r=>r.checked=+r.value===+p);
- const pl=m==='edit'?n.pillar:'';
- document.querySelectorAll('[name=pil]').forEach(r=>r.checked=r.value===pl);
+ drawPilRadios(m==='edit'?n.pillar:'');
  $('#fst').value=m==='edit'?n.stage:(m==='add'&&(M.pillarOf(n,path(n.id)||[])||n.stage)?'idea':'');
  draftRefs=m==='edit'?n.refs.map(r=>({...r})):[];drawRefs();$('#flink').value='';
  $('#frm').style.display=m==='edit'?'':'none';
@@ -899,7 +948,7 @@ $('#ftpl').addEventListener('change',()=>{
  if(!t){$('#ftpln').textContent='';return}
  if(!$('#ft').value.trim()||$('#ft').value===prevName)$('#ft').value=t.name;
  if(!$('#fd').value.trim()||$('#fd').value===templates().find(x=>x.name===prevName)?.desc)$('#fd').value=t.desc||'';
- document.querySelectorAll('[name=pil]').forEach(r=>r.checked=r.value===(t.pillar||''));
+ if(pil(t.pillar))drawPilRadios(t.pillar);
  $('#ftpln').textContent=`Adds ${t.kids.length} subtasks: ${t.kids.slice(0,4).map(k=>k.title).join(', ')}${t.kids.length>4?'…':''}. With a date, subtasks get dates around it.`;
 });
 $('#ftpldel').onclick=()=>{const id=$('#ftpl').value;S.templates=S.templates.filter(t=>t.id!==id);save();fillTemplates();$('#ftpl').value='';$('#ftpldel').hidden=true;$('#ftpln').textContent='';tplApplied=null;toast('Template removed')};
@@ -964,7 +1013,7 @@ fm.addEventListener('submit',e=>{
  }else{
   const n=node0(title,{pri,due,desc,done:stage==='posted',pillar,stage,refs});nid=n.id;fresh.add(nid);
   if(mode==='goal'){
-   if(tplApplied){const r=M.fromTemplate(tplApplied,due,(t,f)=>node0(t,f));n.kids=r.kids;if(!pillar)n.pillar=r.pillar;n.kids.forEach(k=>fresh.add(k.id))}
+   if(tplApplied){const r=M.fromTemplate(tplApplied,due,(t,f)=>node0(t,f));n.kids=r.kids;if(!pillar&&pil(r.pillar))n.pillar=r.pillar;n.kids.forEach(k=>fresh.add(k.id))}
    S.goals.push(n);
    if(!due&&S.view==='tree')S.view='backlog';
    if(due&&S.view==='backlog')S.view='tree';
@@ -995,12 +1044,46 @@ document.addEventListener('click',e=>{
  e.preventDefault();e.stopImmediatePropagation();lightbox(imgsOf(r.n),+im.dataset.zi||0);
 },true);
 
+/* pillar settings */
+const pdlg=$('#pillars');let draftP=[],moves={};
+function pillarSheet(){closeMenu();draftP=S.pillars.map(p=>({...p}));moves={};drawP();pdlg.showModal()}
+function drawP(){
+ const total=draftP.filter(p=>!p.gone).reduce((t,p)=>t+(+p.target||0),0);
+ $('#plist').innerHTML=draftP.map((p,i)=>{
+  if(p.gone){const n=M.countPillar(S.goals,p.id);return`<li class="pr gone" data-i="${i}"><span>Delete <b>${esc(p.name)}</b>. Move its ${n} task${n===1?'':'s'} to <select data-k="move">${['<option value="">No pillar</option>',...draftP.filter(o=>!o.gone&&o.id!==p.id).map(o=>`<option value="${esc(o.id)}" ${moves[p.id]===o.id?'selected':''}>${esc(o.name)}</option>`)].join('')}</select></span><button type="button" data-k="undo">Keep it</button></li>`}
+  return`<li class="pr" data-i="${i}"><input type="color" data-k="color" value="${p.color}" aria-label="Colour for ${esc(p.name)}"><input type="text" data-k="name" value="${esc(p.name)}" maxlength="40" aria-label="Pillar name"><label class="tg2"><input type="number" data-k="target" min="0" max="100" step="5" value="${p.target}" aria-label="Target share for ${esc(p.name)}">%</label><span class="mv"><button type="button" data-k="up" aria-label="Move up" ${i?'':'disabled'}>↑</button><button type="button" data-k="down" aria-label="Move down" ${i<draftP.length-1?'':'disabled'}>↓</button></span><button type="button" class="pdel" data-k="del" aria-label="Delete ${esc(p.name)}">✕</button></li>`}).join('');
+ const live=draftP.filter(p=>!p.gone);
+ $('#ptotal').innerHTML=live.length?(total===100?'Targets add up to 100%.':`Targets add up to ${total}%. That's fine: they're used as proportions${total?'':', but with all at 0% nothing is ever "behind"'}.`):'No pillars. Tasks can still be organised by priority and stage.';
+}
+$('#plist').addEventListener('input',e=>{const li=e.target.closest('[data-i]');if(!li)return;const p=draftP[+li.dataset.i],k=e.target.dataset.k;
+ if(k==='name')p.name=e.target.value;else if(k==='color')p.color=e.target.value;else if(k==='target'){p.target=Math.max(0,Math.min(100,+e.target.value||0));drawTotal()}else if(k==='move')moves[p.id]=e.target.value});
+$('#plist').addEventListener('change',e=>{if(e.target.dataset.k==='move'){const li=e.target.closest('[data-i]');moves[draftP[+li.dataset.i].id]=e.target.value}});
+function drawTotal(){const t=draftP.filter(p=>!p.gone).reduce((a,p)=>a+p.target,0);$('#ptotal').textContent=t===100?'Targets add up to 100%.':`Targets add up to ${t}%. That's fine: they're used as proportions.`}
+$('#plist').addEventListener('click',e=>{const b=e.target.closest('button[data-k]');if(!b)return;const i=+b.closest('[data-i]').dataset.i,k=b.dataset.k;
+ if(k==='up'&&i){[draftP[i-1],draftP[i]]=[draftP[i],draftP[i-1]]}
+ else if(k==='down'&&i<draftP.length-1){[draftP[i+1],draftP[i]]=[draftP[i],draftP[i+1]]}
+ else if(k==='del'){const p=draftP[i];if(M.countPillar(S.goals,p.id)){p.gone=true;moves[p.id]=''}else draftP.splice(i,1)}
+ else if(k==='undo'){delete draftP[i].gone;delete moves[draftP[i].id]}
+ drawP()});
+$('#padd').onclick=()=>{const used=new Set(draftP.map(p=>p.color));draftP.push({id:'p-'+uid(),name:'',color:M.PALETTE.find(c=>!used.has(c))||M.PALETTE[draftP.length%M.PALETTE.length],target:0});drawP();$('#plist li:last-child [data-k=name]').focus()};
+$('#pcancel').onclick=()=>pdlg.close();
+$('#pfm').addEventListener('submit',e=>{
+ e.preventDefault();
+ snap();
+ for(const p of draftP.filter(p=>p.gone))M.movePillar(S.goals,p.id,moves[p.id]||'');
+ S.pillars=M.normPillars(draftP.filter(p=>!p.gone).map(p=>({...p,name:p.name.trim()||'Untitled'})));
+ save();pdlg.close();drawPillChips();if(dlg.open)drawPilRadios((document.querySelector('[name=pil]:checked')||{}).value||'');render();toast('Pillars saved',true);
+});
+$('#fpiledit').onclick=()=>pillarSheet();
+
 /* toolbar */
 const P=[[1,'var(--p1)'],[2,'var(--p2)'],[3,'var(--p3)'],[4,'var(--p4)']];
 $('#chips').innerHTML=P.map(([p,c])=>`<button class="chip" data-p="${p}" style="--c:${c}" aria-pressed="false" aria-label="Priority ${p}"><i></i>P${p}</button>`).join('');
 $('#chips').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;const p=+b.dataset.p;pris.has(p)?pris.delete(p):pris.add(p);b.setAttribute('aria-pressed',pris.has(p));render()});
-$('#pills').innerHTML=M.PILLARS.map(p=>`<button class="chip pchip${p==='adventure'?' adv':''}" data-l="${p}" aria-pressed="false"><i></i>${M.PILLAR_NAMES[p]}</button>`).join('');
-$('#pills').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;const p=b.dataset.l;pils.has(p)?pils.delete(p):pils.add(p);b.setAttribute('aria-pressed',pils.has(p));render()});
+function drawPillChips(){for(const id of [...pils])if(!pil(id))pils.delete(id);$('#pills').innerHTML=S.pillars.map(p=>`<button class="chip" data-l="${esc(p.id)}" style="--c:${p.color}" aria-pressed="${pils.has(p.id)}"><i></i>${esc(p.name)}</button>`).join('')+'<button class="fx" data-a="pillars" style="margin-left:4px">Edit…</button>'}
+function drawPilRadios(sel){$('#fpil').innerHTML=`<label style="--c:var(--p4)"><input type="radio" name="pil" value=""><span>None</span></label>`+S.pillars.map(p=>`<label style="--c:${p.color}"><input type="radio" name="pil" value="${esc(p.id)}"><span>${esc(p.name)}</span></label>`).join('');document.querySelectorAll('[name=pil]').forEach(r=>r.checked=r.value===(pil(sel)?sel:''))}
+drawPillChips();
+$('#pills').addEventListener('click',e=>{if(e.target.closest('[data-a=pillars]')){setFilters(false);return pillarSheet()}const b=e.target.closest('.chip');if(!b)return;const p=b.dataset.l;pils.has(p)?pils.delete(p):pils.add(p);b.setAttribute('aria-pressed',pils.has(p));render()});
 function setFilters(open){$('#fpanel').hidden=!open;$('#fbtn').setAttribute('aria-expanded',open)}
 $('#fbtn').onclick=()=>setFilters($('#fpanel').hidden);
 $('#fclear').onclick=()=>{pris.clear();pils.clear();S.hide=false;$('#hide').checked=false;document.querySelectorAll('#fpanel .chip').forEach(b=>b.setAttribute('aria-pressed','false'));save();render()};
@@ -1015,8 +1098,8 @@ function loadExample(){const keep={hide:S.hide,perWeek:S.perWeek,templates:S.tem
 $('#reset').onclick=()=>{snap();loadExample();toast('Example loaded',true)};
 document.addEventListener('keydown',e=>{
  if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'&&!/INPUT|TEXTAREA/.test(e.target.tagName)){e.preventDefault();undo();return}
- if(e.key==='Escape'){closeMenu();setFilters(false);}
- if(/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)||dlg.open||e.ctrlKey||e.metaKey||e.altKey)return;
+ if(e.key==='Escape'){closeMenu();setFilters(false)}
+ if(/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)||dlg.open||pdlg.open||lb.open||e.ctrlKey||e.metaKey||e.altKey)return;
  if(e.key==='n'){e.preventDefault();sheet('goal')}
  else if(['1','2','3','4'].includes(e.key)){document.querySelector(`.views [data-v="${VIEWS[+e.key-1]}"]`).click()}
  else if(e.key==='/'){e.preventDefault();$('#q').focus()}

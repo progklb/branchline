@@ -4,12 +4,39 @@
   if (typeof module === 'object' && module.exports) module.exports = api;
   else root.BranchlineModel = api;
 })(typeof self !== 'undefined' ? self : this, function () {
-  const STAGES = ['idea', 'edited', 'captioned', 'scheduled', 'posted'];
-  const STAGE_NAMES = { idea: 'Idea', edited: 'Edited', captioned: 'Captioned', scheduled: 'Scheduled', posted: 'Posted' };
-  const PILLARS = ['portfolio', 'adventure'];
-  const PILLAR_NAMES = { portfolio: 'Portfolio', adventure: 'Adventure' };
+  // Shot = already in the archive, not edited yet (existing content).
+  const STAGES = ['idea', 'shot', 'edited', 'captioned', 'scheduled', 'posted'];
+  const READY_FROM = 2; // edited or later
+  const STAGE_NAMES = { idea: 'Idea', shot: 'Shot', edited: 'Edited', captioned: 'Captioned', scheduled: 'Scheduled', posted: 'Posted' };
+  // Pillars are user-editable. Each has a target share of posts (any numbers; they're normalised).
+  const PALETTE = ['#6d4bd8', '#1f8a52', '#d9480f', '#0b7285', '#c2255c', '#e67700', '#5c940d', '#495057'];
+  const DEFAULT_PILLARS = [
+    { id: 'portfolio', name: 'Portfolio', color: '#6d4bd8', target: 60 },
+    { id: 'adventure', name: 'Adventure', color: '#1f8a52', target: 40 },
+  ];
+  function normPillars(list) {
+    if (!Array.isArray(list)) return DEFAULT_PILLARS.map(p => ({ ...p }));
+    const seen = new Set(), out = [];
+    for (const p of list) {
+      if (!p || typeof p.id !== 'string' || !p.id || seen.has(p.id)) continue;
+      seen.add(p.id);
+      out.push({
+        id: p.id,
+        name: String(p.name || 'Untitled').slice(0, 40),
+        color: /^#[0-9a-f]{6}$/i.test(p.color) ? p.color : PALETTE[out.length % PALETTE.length],
+        target: Math.max(0, Math.min(100, Math.round(+p.target || 0))),
+      });
+    }
+    return out;
+  }
+  /** Moves every task on pillar `from` to pillar `to` ('' for none). Returns how many moved. */
+  function movePillar(goals, from, to) {
+    let n = 0;
+    walk(goals, t => { if (t.pillar === from) { t.pillar = to; n++; } });
+    return n;
+  }
+  function countPillar(goals, id) { let n = 0; walk(goals, t => { if (t.pillar === id) n++; }); return n; }
   const PICKS_PER_WEEK = 3;
-  const TARGET_PORTFOLIO = 0.6;
 
   const ymd = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
   const parse = s => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); };
@@ -25,7 +52,7 @@
 
   /** Fills in fields added after v0.1 so older saved roadmaps keep working. */
   function migrate(n) {
-    if (!PILLARS.includes(n.pillar)) n.pillar = '';
+    if (typeof n.pillar !== 'string') n.pillar = '';
     if (!STAGES.includes(n.stage)) n.stage = '';
     if (typeof n.pick !== 'string') n.pick = '';
     if (!Array.isArray(n.refs)) n.refs = [];
@@ -58,12 +85,14 @@
 
   /**
    * Quick "is this worth picking" score, 0-3:
-   * shows paid-gig skills (Portfolio), is ready (edited or later), is timely (due within 14 days or overdue).
+   * its pillar is behind its target, it's ready (edited or later), it's timely (due within 14 days or overdue).
+   * `behind` is a Set of pillar ids that are behind target (from balance()).
    */
-  function score(n, parents, today) {
+  function score(n, parents, today, behind = new Set()) {
     const reasons = [];
-    if (pillarOf(n, parents) === 'portfolio') reasons.push('portfolio');
-    if (STAGES.indexOf(n.stage) >= 1) reasons.push('ready');
+    const pl = pillarOf(n, parents);
+    if (pl && behind.has(pl)) reasons.push('behind');
+    if (STAGES.indexOf(n.stage) >= READY_FROM) reasons.push('ready');
     if (n.due && daysBetween(today, n.due) <= 14) reasons.push('timely');
     return { score: reasons.length, reasons };
   }
@@ -75,27 +104,41 @@
     return out;
   }
 
+  /**
+   * How each pillar is doing. Posts = tasks marked Posted plus this week's picks.
+   * share/target are 0-1; deficit > 0 means the pillar is behind its target.
+   */
+  function balance(goals, pillars, week) {
+    const total = pillars.reduce((t, p) => t + p.target, 0);
+    const rows = pillars.map(p => ({ ...p, goal: total ? p.target / total : 0, posts: 0, tasks: 0, done: 0 }));
+    const by = Object.fromEntries(rows.map(r => [r.id, r]));
+    let posts = 0;
+    walk(goals, (n, parents) => {
+      const r = by[pillarOf(n, parents)];
+      if (r) { r.tasks++; if (n.done) r.done++; }
+      if (n.stage === 'posted' || (week && n.pick === week)) { posts++; if (r) r.posts++; }
+    });
+    for (const r of rows) {
+      r.share = posts ? r.posts / posts : 0;
+      r.deficit = r.goal - r.share;
+      r.complete = r.tasks ? r.done / r.tasks : 0;
+    }
+    return { rows, posts, behind: new Set(rows.filter(r => r.goal > 0 && r.deficit > 0.001).map(r => r.id)) };
+  }
+
   /** Open content (has a stage, not done, not picked this week), best scores first. */
-  function suggestions(goals, today, limit = 6) {
+  function suggestions(goals, today, limit = 6, pillars = DEFAULT_PILLARS) {
     const week = weekOf(today), out = [];
+    const bal = balance(goals, pillars, week);
+    const deficit = id => (bal.rows.find(r => r.id === id) || { deficit: -1 }).deficit;
     walk(goals, (n, parents) => {
       if (n.done || n.pick === week || n.stage === 'posted') return;
       if (!n.stage) return; // only content (things with a pipeline stage)
       if (n.kids.some(k => !k.done)) return; // only leaf-level work, not whole series
-      out.push({ n, parents, ...score(n, parents, today) });
+      out.push({ n, parents, ...score(n, parents, today, bal.behind), deficit: deficit(pillarOf(n, parents)) });
     });
-    out.sort((a, b) => b.score - a.score || (a.n.due || '9999').localeCompare(b.n.due || '9999'));
+    out.sort((a, b) => b.score - a.score || b.deficit - a.deficit || (a.n.due || '9999').localeCompare(b.n.due || '9999'));
     return out.slice(0, limit);
-  }
-
-  /** Portfolio vs Adventure split of a list of {n, parents}. */
-  function mix(items) {
-    let p = 0, a = 0;
-    for (const { n, parents } of items) {
-      const pl = pillarOf(n, parents);
-      if (pl === 'portfolio') p++; else if (pl === 'adventure') a++;
-    }
-    return { portfolio: p, adventure: a, share: p + a ? p / (p + a) : null };
   }
 
   /** Tasks grouped by pipeline stage. */
@@ -155,8 +198,9 @@
   }
 
   return {
-    STAGES, STAGE_NAMES, PILLARS, PILLAR_NAMES, PICKS_PER_WEEK, TARGET_PORTFOLIO,
+    STAGES, STAGE_NAMES, READY_FROM, PALETTE, DEFAULT_PILLARS, PICKS_PER_WEEK,
+    normPillars, movePillar, countPillar, balance,
     clearSamples, hasSamples, reorder, fromTemplate, toTemplate,
-    ymd, parse, addDays, daysBetween, weekOf, migrate, walk, pillarOf, step, score, picks, suggestions, mix, pipeline,
+    ymd, parse, addDays, daysBetween, weekOf, migrate, walk, pillarOf, step, score, picks, suggestions, pipeline,
   };
 });

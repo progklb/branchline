@@ -11,6 +11,11 @@ module.exports = [
   { name: 'filters', theme: 'light', run: `document.querySelector('#fbtn').click(); document.querySelector('#pills .chip').click();` },
   { name: 'this-week', theme: 'light', run: view('week'), height: 1000 },
   { name: 'this-week-dark', theme: 'dark', run: view('week'), height: 1000 },
+  { name: 'pillar-balance', theme: 'light', run: `${view('week')} ${sleep(300)} document.querySelector('.bal').scrollIntoView({block:'center'});`, height: 900 },
+  {
+    name: 'pillars', theme: 'light', height: 900,
+    run: `document.querySelector('#fpiledit').click(); ${sleep(200)} const n=document.querySelector('#plist [data-i="0"] [data-k=name]'); n.value='Client work'; n.dispatchEvent(new Event('input',{bubbles:true})); document.querySelector('#padd').click(); const m=document.querySelector('#plist li:last-child [data-k=name]'); m.value='Personal'; m.dispatchEvent(new Event('input',{bubbles:true})); const t=document.querySelector('#plist li:last-child [data-k=target]'); t.value='20'; t.dispatchEvent(new Event('input',{bubbles:true})); for (const [i,v] of [[0,50],[1,30]]) { const x=document.querySelector('#plist [data-i="'+i+'"] [data-k=target]'); x.value=v; x.dispatchEvent(new Event('input',{bubbles:true})); }`,
+  },
   { name: 'pipeline', theme: 'light', run: view('pipe'), height: 800 },
   {
     name: 'new-from-template', theme: 'light', height: 1000,

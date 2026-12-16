@@ -14,6 +14,6 @@ module.exports = [
   { name: 'pipeline', theme: 'light', run: view('pipe'), height: 800 },
   {
     name: 'new-from-template', theme: 'light', height: 1000,
-    run: `document.querySelector('#newg').click(); ${sleep(300)} const s=document.querySelector('#ftpl'); s.value='landscape-hike'; s.dispatchEvent(new Event('change')); document.querySelector('#ft').value='Waterfall trail at sunrise'; document.querySelector('#flink').value='instagram.com/p/example'; document.querySelector('#flinkb').click();`,
+    run: `document.querySelector('#newg').click(); ${sleep(300)} const s=document.querySelector('#ftpl'); s.value='hike'; s.dispatchEvent(new Event('change')); document.querySelector('#ft').value='Waterfall trail at sunrise'; document.querySelector('#flink').value='instagram.com/p/example'; document.querySelector('#flinkb').click();`,
   },
 ];

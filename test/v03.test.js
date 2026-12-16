@@ -40,7 +40,7 @@ test('templates are well formed', () => {
 });
 
 test('fromTemplate dates subtasks from the anchor, sorted by date', () => {
-  const t = TEMPLATES.find(x => x.name === 'Landscape hike');
+  const t = TEMPLATES.find(x => x.name === 'Hike');
   const make = (title, f) => mk(title, f);
   const r = M.fromTemplate(t, '2027-01-10', make);
   assert.strictEqual(r.pillar, 'adventure');

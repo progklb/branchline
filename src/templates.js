@@ -9,16 +9,64 @@
   const k = (title, at, o = {}) => ({ title, at, ...o });
   const post = (title, at, o = {}) => k(title, at, { stage: 'idea', ...o });
 
+  // A shoot often becomes several sets, posted a few days apart with other shoots in between.
+  const sets = (n, from, gap, label = 'Set') => Array.from({ length: n }, (_, i) =>
+    post(`${label} ${i + 1} of ${n}`, from + i * gap, { pri: i ? 3 : 2, desc: i ? 'Post a few days after the last set. Slot another shoot in between to vary the feed.' : '' }));
+  const stories = (at, what = 'POV clips and stills from the trail') =>
+    k('Stories: ' + what, at, { pri: 3, desc: 'Loose, in-the-moment. Post the same day or the next.' });
+
   return [
-    T('Landscape hike', 'adventure', 'A hike planned around the light. Anchor date is hike day.', [
+    T('Hike', 'adventure', 'A trail day: lead lines, views, details. Anchor date is hike day.', [
       k('Pick the trail and check sunrise/sunset times', -7),
-      k('Check the weather and pack the gear list', -1, { desc: 'Wide + tele, tripod, ND/polariser, spare batteries, headlamp, layers.' }),
-      k('Hike and shoot', 0, { pri: 1 }),
-      k('Cull to the best 10', 2),
-      k('Edit the selects', 4),
-      post('Hero shot post', 5, { pri: 2 }),
-      post('Carousel: the hike, start to finish', 8),
-      post('Reel or stories: trail moments', 10, { pri: 3 }),
+      k('Check the weather and pack', -1, { desc: 'Wide + tele, polariser, spare batteries, phone/action cam for POV clips.' }),
+      k('Hike and shoot (stills + POV clips)', 0, { pri: 1 }),
+      stories(0),
+      k('Cull and group into sets', 2),
+      k('Grade every set in one sitting', 3),
+      ...sets(3, 4, 4),
+    ]),
+    T('Landscape shoot', 'portfolio', 'One location, planned around the light. Anchor date is shoot day.', [
+      k('Scout the spot and plan the light (sun/moon position)', -5),
+      k('Shoot at golden or blue hour', 0, { pri: 1, desc: 'Tripod, ND/grad filters, remote release.' }),
+      stories(0, 'setting up, the light changing'),
+      k('Cull and pick the hero frame', 1),
+      k('Grade the set', 3),
+      post('Hero shot', 4, { pri: 2 }),
+      post('Set 2: details and alternates', 9, { pri: 3 }),
+    ]),
+    T('Macro and close-ups', 'portfolio', 'Leaves, flowers, textures. Anchor date is shoot day.', [
+      k('Find subjects in season', -3),
+      k('Shoot (macro, diffuser, maybe focus stacking)', 0, { pri: 1 }),
+      k('Stack, clean up and grade', 2),
+      post('Close-ups set 1', 3, { pri: 2 }),
+      post('Close-ups set 2', 8, { pri: 3 }),
+    ]),
+    T('Wildlife outing', 'portfolio', 'A reserve, park or birding spot. Anchor date is outing day.', [
+      k('Research the spot, best times and permits', -7),
+      k('Pack long lens, beanbag, spare cards', -1),
+      k('Shoot', 0, { pri: 1 }),
+      stories(0, 'sightings as they happen'),
+      k('Cull hard (keep only the sharpest)', 2, { pri: 1 }),
+      k('Grade the keepers', 4),
+      post('Hero animal shot', 5, { pri: 2 }),
+      post('Set 2: behaviour and habitat', 10, { pri: 3 }),
+    ]),
+    T('Trip', 'adventure', 'A multi-day trip: a city break, a road trip, a Camino stage. Anchor date is departure.', [
+      k('Plan the route and a loose shot list', -14),
+      k('Pack and charge everything', -1),
+      k('Travel and shoot', 0, { pri: 1 }),
+      stories(0, 'daily POV clips and stills'),
+      k('Cull and group into sets by place', 7),
+      k('Grade every set in one sitting', 9),
+      ...sets(4, 10, 4),
+    ]),
+    T('Street walk', 'portfolio', 'A neighbourhood on foot. Anchor date is the walk.', [
+      k('Pick the route and the time of day', -2),
+      k('Walk and shoot', 0, { pri: 1 }),
+      stories(0, 'the walk in clips'),
+      k('Cull and choose colour or black and white for the set', 2),
+      k('Grade the set', 3),
+      post('Street set', 4, { pri: 2 }),
     ]),
     T('Portrait session', 'portfolio', 'A personal or test shoot to build the portfolio. Anchor date is shoot day.', [
       k('Moodboard and references', -10),
@@ -39,16 +87,6 @@
       k('Ask for a testimonial and permission to share', 7),
       post('Portfolio post: the hero image', 9, { pri: 2 }),
       post('Case study carousel', 14),
-    ]),
-    T('Adventure trip', 'adventure', 'Bikepacking, an overnight camp or a multi-day ride. Anchor date is departure.', [
-      k('Route, permits and campsite', -14),
-      k('Gear check and a shot list', -3),
-      k('Ride, camp and shoot', 0, { pri: 1 }),
-      k('Cull and edit', 3),
-      post('Gear flat-lay post', -1, { pri: 3 }),
-      post('Trip carousel', 6, { pri: 2 }),
-      post('Reel: highlights', 9),
-      post('Camp at night', 12, { pri: 3 }),
     ]),
     T('Best-of carousel', 'portfolio', 'A year, season or theme in ten frames. Anchor date is post day.', [
       k('Cull the archive to the top 50', -10),

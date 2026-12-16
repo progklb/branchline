@@ -334,8 +334,17 @@ main{padding:26px 0 120px}
 .slots{grid-template-columns:repeat(var(--n,3),minmax(0,1fr))}
 .slots.n1{max-width:420px}.slots.n2{max-width:700px}
 /* lightbox */
-#lb{position:fixed;inset:0;z-index:80;background:rgba(8,6,10,.85);display:grid;place-items:center;padding:30px;cursor:zoom-out;animation:open .2s}
-#lb img{max-width:100%;max-height:100%;border-radius:8px;box-shadow:0 20px 60px rgba(0,0,0,.6)}
+dialog#lb{width:100vw;height:100vh;max-width:none;max-height:none;margin:0;padding:0;border-radius:0;background:transparent;box-shadow:none;overflow:hidden;cursor:zoom-out}
+dialog#lb[open]{display:grid;place-items:center;animation:open .2s}
+dialog#lb::backdrop{background:rgba(8,6,10,.9);backdrop-filter:none}
+#lbimg{max-width:calc(100vw - 140px);max-height:calc(100vh - 90px);border-radius:8px;box-shadow:0 20px 60px rgba(0,0,0,.6);cursor:default}
+#lb button{position:fixed;border:0;border-radius:50%;width:48px;height:48px;background:rgba(255,255,255,.14);color:#fff;font-size:24px;display:grid;place-items:center}
+#lb button:hover{background:rgba(255,255,255,.26)}
+#lb .lbx{top:18px;right:18px;font-size:18px}
+#lb .lbp{left:18px;top:50%;margin-top:-24px}#lb .lbnx{right:18px;top:50%;margin-top:-24px}
+#lb button[hidden]{display:none}
+#lbn{position:fixed;bottom:18px;left:0;right:0;text-align:center;color:rgba(255,255,255,.8);font-size:14px}
+.th img{cursor:zoom-in}
 </style>
 
 <style>
@@ -441,6 +450,7 @@ form.drop{outline:3px dashed var(--acc);outline-offset:-8px}
     </div>
   </div>
 </dialog>
+<dialog id="lb" aria-label="Image viewer"><img id="lbimg" alt=""><button class="lbx" data-lb="x" aria-label="Close">✕</button><button class="lbnav lbp" data-lb="-1" aria-label="Previous image">‹</button><button class="lbnav lbnx" data-lb="1" aria-label="Next image">›</button><div id="lbn"></div></dialog>
 <div id="menu" role="menu" hidden></div>
 <div id="toast" role="status"><span id="tm"></span><button id="tu">Undo</button></div>
 <div class="wrap"><div class="foot"><span>Keys: 1–4 switch view · N new · / search · F filters · Ctrl+Z undo</span><button id="reset">Load the example again</button></div></div>
@@ -556,7 +566,7 @@ function chip(n,goal){
 }
 function refsMeta(n){
  const imgs=n.refs.filter(r=>r.type==='img'),links=n.refs.filter(r=>r.type==='link');
- return(imgs.length?`<span class="th">${imgs.slice(0,3).map(r=>`<img src="${esc(r.src)}" alt="">`).join('')}${imgs.length>3?`<span>+${imgs.length-3}</span>`:''}</span>`:'')+(links.length?`<span class="lk">🔗 ${links.length}</span>`:'');
+ return(imgs.length?`<span class="th">${imgs.slice(0,3).map((r,i)=>`<img src="${esc(r.src)}" alt="Reference image ${i+1}" data-zi="${i}" title="View image">`).join('')}${imgs.length>3?`<span>+${imgs.length-3}</span>`:''}</span>`:'')+(links.length?`<span class="lk">🔗 ${links.length}</span>`:'');
 }
 
 const chev='<svg viewBox="0 0 20 20"><path d="M5 8l5 5 5-5"/></svg>';
@@ -902,7 +912,7 @@ function drawRefs(){
 }
 $('#frefs').addEventListener('click',e=>{
  const rm=e.target.closest('[data-rm]');if(rm){draftRefs.splice(+rm.dataset.rm,1);drawRefs();return}
- const z=e.target.closest('[data-zoom]');if(z)lightbox(draftRefs[+z.dataset.zoom].src);
+ const z=e.target.closest('[data-zoom]');if(z){const imgs=draftRefs.filter(r=>r.type==='img');lightbox(imgs.map(r=>r.src),imgs.indexOf(draftRefs[+z.dataset.zoom]))}
 });
 function addLink(raw){
  let url=String(raw||'').trim();if(!url)return false;
@@ -970,7 +980,20 @@ $('#fx').onclick=()=>dlg.close();
 $('#frm').onclick=()=>{dlg.close();del(target)};
 dlg.addEventListener('click',e=>{if(e.target===dlg)dlg.close()});
 
-function lightbox(src){const d=document.createElement('div');d.id='lb';d.innerHTML=`<img src="${esc(src)}" alt="">`;d.onclick=()=>d.remove();document.body.appendChild(d)}
+/* image viewer: a modal <dialog>, so it stacks above the edit sheet */
+const lb=$('#lb');let lbList=[],lbI=0;
+function lightbox(list,i=0){lbList=list;lbI=i;drawLb();if(!lb.open)lb.showModal()}
+function drawLb(){const n=lbList.length;$('#lbimg').src=lbList[lbI];$('#lbn').textContent=n>1?`${lbI+1} / ${n}`:'';lb.querySelectorAll('.lbnav').forEach(b=>b.hidden=n<2)}
+function lbStep(d){if(lbList.length<2)return;lbI=(lbI+d+lbList.length)%lbList.length;drawLb()}
+lb.addEventListener('click',e=>{const b=e.target.closest('[data-lb]');if(b){e.stopPropagation();b.dataset.lb==='x'?lb.close():lbStep(+b.dataset.lb);return}if(e.target!==$('#lbimg'))lb.close()});
+lb.addEventListener('keydown',e=>{if(e.key==='ArrowRight'){e.preventDefault();lbStep(1)}else if(e.key==='ArrowLeft'){e.preventDefault();lbStep(-1)}});
+const imgsOf=n=>n.refs.filter(r=>r.type==='img').map(r=>r.src);
+// Clicking a thumbnail on a row or a week card opens the viewer instead of the task.
+document.addEventListener('click',e=>{
+ const im=e.target.closest('.th img');if(!im||e.target.closest('dialog'))return;
+ const id=im.closest('[data-id]')?.dataset.id,r=id&&find(id);if(!r)return;
+ e.preventDefault();e.stopImmediatePropagation();lightbox(imgsOf(r.n),+im.dataset.zi||0);
+},true);
 
 /* toolbar */
 const P=[[1,'var(--p1)'],[2,'var(--p2)'],[3,'var(--p3)'],[4,'var(--p4)']];
@@ -992,7 +1015,7 @@ function loadExample(){const keep={hide:S.hide,perWeek:S.perWeek,templates:S.tem
 $('#reset').onclick=()=>{snap();loadExample();toast('Example loaded',true)};
 document.addEventListener('keydown',e=>{
  if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'&&!/INPUT|TEXTAREA/.test(e.target.tagName)){e.preventDefault();undo();return}
- if(e.key==='Escape'){closeMenu();setFilters(false);document.getElementById('lb')?.remove()}
+ if(e.key==='Escape'){closeMenu();setFilters(false);}
  if(/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)||dlg.open||e.ctrlKey||e.metaKey||e.altKey)return;
  if(e.key==='n'){e.preventDefault();sheet('goal')}
  else if(['1','2','3','4'].includes(e.key)){document.querySelector(`.views [data-v="${VIEWS[+e.key-1]}"]`).click()}

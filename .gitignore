@@ -1,0 +1,9 @@
+node_modules/
+dist/
+out/
+*.log
+.DS_Store
+
+# Local-only notes and prompts (not for the public repo)
+docs/automated-release-prompt.md
+docs/branchline.html

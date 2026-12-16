@@ -1,0 +1,85 @@
+name: Release
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    # Creates the GitHub release once, up front, so the build jobs don't race to create it.
+    if: startsWith(github.ref, 'refs/tags/')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Create release from docs/releases/<tag>.md
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
+            echo "Release $GITHUB_REF_NAME already exists, skipping."
+            exit 0
+          fi
+          notes="docs/releases/$GITHUB_REF_NAME.md"
+          if [ -f "$notes" ]; then
+            # Drop the first "# heading" line; the release title replaces it.
+            awk '!done && /^# / {done=1; next} {print}' "$notes" > release-notes.md
+            gh release create "$GITHUB_REF_NAME" --title "Branchline $GITHUB_REF_NAME" --notes-file release-notes.md
+          else
+            gh release create "$GITHUB_REF_NAME" --title "Branchline $GITHUB_REF_NAME" --generate-notes
+          fi
+
+  build:
+    needs: release
+    if: always() && needs.release.result != 'failure'
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: mac
+            os: macos-latest
+            dist: dist:mac
+            files: dist/*.dmg
+          - name: windows
+            os: windows-latest
+            dist: dist:win
+            files: dist/*-setup.exe
+          - name: linux
+            os: ubuntu-latest
+            dist: dist:linux
+            files: dist/*.AppImage
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: lts/*
+          cache: npm
+      - run: npm ci
+      - run: npm test
+      - name: Build
+        run: npm run ${{ matrix.dist }}
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+      - name: Verify ad-hoc signature
+        if: matrix.name == 'mac'
+        shell: bash
+        run: |
+          for app in dist/mac*/Branchline.app; do
+            echo "Checking $app"
+            codesign --verify --deep --strict --verbose=2 "$app"
+          done
+      - uses: actions/upload-artifact@v7
+        with:
+          name: branchline-${{ matrix.name }}
+          path: ${{ matrix.files }}
+          if-no-files-found: error
+      - name: Attach to release
+        if: startsWith(github.ref, 'refs/tags/')
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release upload "$GITHUB_REF_NAME" ${{ matrix.files }} --clobber

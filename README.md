@@ -1,0 +1,40 @@
+# Branchline
+
+A content roadmap shaped like a tree. A film-strip timeline runs down the page, goals branch off it at their due dates, and subtasks grow out of goals. Built for planning photography and adventure content.
+
+![Branchline](docs/screenshots/roadmap-light.png)
+
+## Installing
+
+Download the latest version from the [Releases page](https://github.com/progklb/branchline/releases/latest).
+
+| Your computer | File |
+| --- | --- |
+| Mac with Apple Silicon (M1 or later) | `Branchline-<version>-mac-arm64.dmg` |
+| Mac with an Intel chip | `Branchline-<version>-mac-x64.dmg` |
+| Windows 10 or 11 | `Branchline-<version>-windows-setup.exe` |
+| Linux (64-bit) | `Branchline-<version>-linux-x86_64.AppImage` |
+
+The app isn't signed with a paid certificate, so you'll see a warning the first time:
+
+- **Mac:** open it once, then go to **System Settings → Privacy & Security** and click **Open Anyway**.
+- **Windows:** on the SmartScreen warning, click **More info** → **Run anyway**.
+- **Linux:** `chmod +x` the AppImage, then run it.
+
+## Developing
+
+```sh
+npm install
+npm start              # run the app
+npm test               # run the tests
+npm run screenshots    # refresh docs/screenshots (uses invented sample data only)
+npm run dist:mac       # build a .dmg into dist/ (also dist:win, dist:linux)
+```
+
+On a headless Linux machine, wrap Electron commands with `xvfb-run -a`.
+
+## How to release
+
+1. Write the notes in `docs/releases/vX.Y.md` and bump the version with `npm version X.Y.0 --no-git-tag-version`.
+2. Commit, create an annotated tag `vX.Y`, and push `main` with its tags (in Fork: tick **Push all tags**).
+3. The [Release workflow](.github/workflows/release.yml) publishes the GitHub release with those notes, builds the Mac, Windows and Linux apps on GitHub's machines, and attaches them.

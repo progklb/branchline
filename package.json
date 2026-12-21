@@ -1,6 +1,6 @@
 {
   "name": "branchline",
-  "version": "0.8.0",
+  "version": "0.8.1",
   "description": "A content roadmap shaped like a tree: goals branch off a timeline, subtasks grow from goals.",
   "main": "main.js",
   "scripts": {

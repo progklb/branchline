@@ -92,6 +92,11 @@ header.min .hdrt svg{transform:none}
 .views button[aria-selected=true]{background:var(--card);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12)}
 .views b{display:inline-grid;place-items:center;min-width:20px;height:20px;border-radius:10px;background:color-mix(in srgb,var(--ink) 14%,transparent);color:var(--ink);font-size:12px;margin-left:6px;padding:0 5px}
 .views b.hot{background:var(--acc);color:#fff}
+.views [data-v=week]{color:var(--acc);box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--acc) 45%,transparent)}
+.views [data-v=week][aria-selected=true]{background:color-mix(in srgb,var(--acc) 16%,var(--card));color:var(--acc);box-shadow:inset 0 0 0 1.5px var(--acc),0 1px 3px rgba(0,0,0,.12)}
+.wk h2{color:var(--acc)}
+.foot{justify-content:space-between;align-items:center;margin-left:0!important}
+.foot>span:last-child{margin-left:auto;display:flex;gap:16px}
 .views b:empty{display:none}
 #q{flex:1 1 120px;min-width:90px}
 .fwrap{position:relative;flex:none}
@@ -777,10 +782,12 @@ function renderWeek(){
   ${rv?`<h3>Weekly review <small>${fmtDay(LWK)} to ${fmtDay(M.addDays(LWK,6))}</small></h3>${rv}`:''}
  </div>`;
 }
+function onMap(x){return !!(x.parents.length?x.parents[0].due:x.n.due)}
 function renderPipe(){
  const cols=M.pipeline(S.goals);
- $('#v-pipe').innerHTML=`<div class="pp"><h2>Pipeline</h2><p class="lede">Batch by stage, not by post: clear one column at a time. Use ‹ and › to move a post.</p><div class="cols">${M.STAGES.map((s,ci)=>{
-  const items=cols[s].filter(x=>selfMatch(x.n,x.parents));
+ const off=M.STAGES.reduce((t,s)=>t+cols[s].filter(x=>!onMap(x)&&x.n.stage!=='posted').length,0);
+ $('#v-pipe').innerHTML=`<div class="pp"><h2>Pipeline</h2><p class="lede">Batch by stage, not by post: clear one column at a time. Use ‹ and › to move a post. Only work on the roadmap shows here${off?` (${off} in the backlog hidden until scheduled)`:''}.</p><div class="cols">${M.STAGES.map((s,ci)=>{
+  const items=cols[s].filter(x=>onMap(x)&&selfMatch(x.n,x.parents));
   return`<div class="col"><h4>${M.STAGE_NAMES[s]}<span>${items.length}</span></h4>${items.map((x,i)=>`<div class="cd" data-id="${esc(x.n.id)}" style="--pc:${pc(M.pillarOf(x.n,x.parents))};--d:${ci*60+i*40}ms"><b>${fmtGlyph(x.n.format)}${esc(x.n.title)}</b><span>${esc(pathText(x.parents))||(x.n.due?fmtDay(x.n.due):'Backlog')}</span><nav><button data-a="back" aria-label="Back one stage" ${ci===0?'disabled':''}>‹</button>${x.n.pick===WK?'<em title="Picked this week">★</em>':''}<button data-a="step" aria-label="Forward one stage" ${ci===M.STAGES.length-1?'disabled':''}>›</button></nav></div>`).join('')}</div>`}).join('')}</div></div>`;
 }
 

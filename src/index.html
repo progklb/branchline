@@ -121,8 +121,8 @@ header.min .hdrt svg{transform:none}
     <div class="views" role="tablist" aria-label="View">
       <button role="tab" data-v="backlog" aria-selected="false">Backlog<b id="blc"></b></button>
       <button role="tab" data-v="tree" aria-selected="true">Roadmap</button>
-      <button role="tab" data-v="week" aria-selected="false">This week<b id="wkc" class="hot"></b></button>
       <button role="tab" data-v="pipe" aria-selected="false">Pipeline</button>
+      <button role="tab" data-v="week" aria-selected="false">This week<b id="wkc" class="hot"></b></button>
     </div>
     <input id="q" type="search" placeholder="Search  ( / )" aria-label="Search tasks">
     <div class="fwrap">
@@ -553,7 +553,7 @@ const calm=matchMedia('(prefers-reduced-motion: reduce)');
 const node0=(title,f={})=>({id:uid(),title,pri:4,due:'',desc:'',kids:[],done:false,shut:false,pillar:'',stage:'',pick:'',format:'',postedAt:'',refs:[],sample:false,...f});
 const mk=(title,pri=4,due='',desc='',kids=[],done=false,x={})=>node0(title,{pri,due,desc,kids,done,...x});
 const WK=M.weekOf(T),LWK=M.addDays(WK,-7);
-const VIEWS=['backlog','tree','week','pipe'];
+const VIEWS=['backlog','tree','pipe','week'];
 
 function sample(){
  const goals=[
@@ -993,13 +993,13 @@ function sheet(m,id,opt={}){
  fillTemplates();$('#ftpl').value='';$('#ftpln').textContent='';$('#ftpldel').hidden=true;
  $('#ft').value=m==='edit'?n.title:'';
  $('#fd').value=m==='edit'?n.desc:'';
- $('#fdue').value=m==='edit'?n.due:(m==='goal'&&S.view!=='backlog'?plus(14):'');
+ $('#fdue').value=m==='edit'?n.due:'';
  $('#fdueh').textContent=top?'· leave empty to keep it in the backlog':'· optional for subtasks';
  const p=m==='edit'?n.pri:m==='add'?n.pri:3;
  document.querySelectorAll('[name=pri]').forEach(r=>r.checked=+r.value===+p);
  drawPilRadios(m==='edit'?n.pillar:'');
  drawFmtRadios(m==='edit'?n.format:'');
- $('#fst').value=m==='edit'?n.stage:(m==='add'&&(M.pillarOf(n,path(n.id)||[])||n.stage)?'idea':'');
+ $('#fst').value=m==='edit'?n.stage:'';
  draftRefs=m==='edit'?n.refs.map(r=>({...r})):[];drawRefs();$('#flink').value='';
  $('#frm').style.display=m==='edit'?'':'none';
  $('#fok').textContent=m==='edit'?'Save':'Add';

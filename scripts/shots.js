@@ -8,6 +8,7 @@ module.exports = [
   { name: 'roadmap-light', theme: 'light' },
   { name: 'roadmap-dark', theme: 'dark' },
   { name: 'backlog', theme: 'light', run: view('backlog') },
+  { name: 'sort', theme: 'light', height: 800, run: `${view('backlog')} ${sleep(300)} document.querySelector('[data-a=sortopen]').click(); ${sleep(100)} document.querySelector('[data-sk=pillar]').click(); ${sleep(100)} document.querySelector('[data-sk=pri]').click();` },
   { name: 'menu', theme: 'light', run: `${view('backlog')} ${sleep(900)} document.querySelectorAll('#bl .more')[0].click();` },
   { name: 'filters', theme: 'light', run: `document.querySelector('#fbtn').click(); document.querySelector('#pills .chip').click(); document.querySelector('#fmts [data-f=carousel]').click();` },
   { name: 'edit-post', theme: 'light', height: 1000, run: `${view('week')} ${sleep(300)} document.querySelector('.slot').getAttribute('data-id'); const id=document.querySelector('.slot').dataset.id; document.querySelector('.views [data-v=tree]').click(); ${sleep(300)} document.querySelector('.nd[data-id="'+id+'"] .bd').click(); ${sleep(300)} document.querySelector('#fm').scrollTop=420;` },

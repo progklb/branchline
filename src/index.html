@@ -334,7 +334,15 @@ main{padding:26px 0 120px}
 .blh h2{font-size:26px;font-weight:800;margin:0;line-height:1.1}
 .blh p{color:var(--mute);margin:6px 0 0;max-width:62ch}
 .blh .acts{margin-left:auto}
-.blh .acts button{height:38px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:var(--card);font-size:14px;font-weight:600}
+.swrap{position:relative}
+.sbtn{display:flex;align-items:center;gap:6px}
+.sbtn svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.spanel{width:320px;text-align:left}
+.spanel .shint{margin:0 0 8px;font-size:13px;color:var(--mute);max-width:none}
+.spanel .chip{--c:var(--acc);gap:6px}
+.spanel .chip em{font-style:normal;width:18px;height:18px;border-radius:9px;background:#fff;color:var(--acc);font-size:11px;font-weight:800;display:inline-grid;place-items:center}
+.spanel .lnk{justify-self:start;border:0!important;background:none!important;padding:0!important;height:auto}
+.blh .acts>button{height:38px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:var(--card);font-size:14px;font-weight:600}
 .bl{list-style:none;margin:0;padding:0}
 .bl>.goal{margin-bottom:10px}
 .bl>.goal>.kids{margin-left:26px}
@@ -554,6 +562,7 @@ const node0=(title,f={})=>({id:uid(),title,pri:4,due:'',desc:'',kids:[],done:fal
 const mk=(title,pri=4,due='',desc='',kids=[],done=false,x={})=>node0(title,{pri,due,desc,kids,done,...x});
 const WK=M.weekOf(T),LWK=M.addDays(WK,-7);
 const VIEWS=['backlog','tree','pipe','week'];
+const SORTS={score:'Score',pri:'Priority',pillar:'Pillar',format:'Format',stage:'Stage',title:'Title'};
 
 function sample(){
  const goals=[
@@ -596,7 +605,7 @@ function sample(){
  M.walk(goals,n=>{M.migrate(n);n.sample=true});
  return{v:3,hide:false,view:'tree',perWeek:3,templates:[],pillars:M.normPillars(),goals};
 }
-const blank=()=>({v:3,hide:false,view:'backlog',perWeek:3,templates:[],pillars:M.normPillars(),goals:[]});
+const blank=()=>({v:3,hide:false,view:'backlog',perWeek:3,sortKeys:[],templates:[],pillars:M.normPillars(),goals:[]});
 
 let S=null;
 try{S=JSON.parse(localStorage.getItem(K))}catch(e){}
@@ -612,6 +621,7 @@ function normalise(){
  if(!VIEWS.includes(S.view))S.view='tree';
  if(![1,2,3].includes(S.perWeek))S.perWeek=3;
  if(!Array.isArray(S.templates))S.templates=[];
+ S.sortKeys=Array.isArray(S.sortKeys)?S.sortKeys.filter(k=>k in SORTS).slice(0,3):[];
  if(typeof S.headerOpen!=='boolean')S.headerOpen=false;
  S.pillars=M.normPillars(S.pillars);
 }
@@ -726,7 +736,7 @@ function renderTree(){
 
 function renderBacklog(){
  const gs=backlogGoals().filter(g=>show(g));
- $('#v-backlog').innerHTML=`<div class="blh"><div><h2>Backlog</h2><p>Every idea, no dates. Drag to rank them, then use ⋯ → Schedule to put one on the roadmap.</p></div><div class="acts"><button data-a="sortscore" title="Rank by score, then priority">Sort by score</button></div></div>
+ $('#v-backlog').innerHTML=`<div class="blh"><div><h2>Backlog</h2><p>Every idea, no dates. Sort or drag to rank them, then use ⋯ → Schedule to put one on the roadmap.</p></div><div class="acts swrap"><button data-a="sortopen" class="sbtn" aria-expanded="${sortOpen}" aria-controls="spanel"><svg viewBox="0 0 20 20"><path d="M6 4v12M3 13l3 3 3-3M14 16V4M11 7l3-3 3 3"/></svg>Sort</button>${sortPanel()}</div></div>
  <ol class="bl" id="bl">${gs.map((g,i)=>node(g,true,i*60,[],{drag:true,score:true})).join('')||`<li class="empty">${filt()?'No ideas match.':'No ideas yet. Press + New to park one here.'}</li>`}</ol>`;
 }
 
@@ -873,12 +883,31 @@ function saveTemplate(id){
  S.templates.unshift(M.toTemplate(n,n.title));save();
  toast(`Saved "${n.title}" as a template. Find it under + New.`);
 }
-function sortByScore(){
+let sortOpen=false;
+function sortPanel(){
+ const ks=S.sortKeys;
+ return`<div class="fpanel spanel" id="spanel" ${sortOpen?'':'hidden'}><div><h5>Sort backlog by</h5><p class="shint">Pick up to three, in order: the first is the main sort, the next ones break ties.</p>
+ <div class="chips">${Object.keys(SORTS).map(k=>{const i=ks.indexOf(k);return`<button class="chip sk" data-sk="${k}" aria-pressed="${i>=0}">${i>=0?`<em>${i+1}</em>`:''}${SORTS[k]}</button>`}).join('')}</div></div>
+ <p class="shint">This reorders your list. Drag to fine-tune afterwards, or press Ctrl+Z to undo.</p>${ks.length?'<button class="lnk" data-sk="">Clear sort</button>':''}</div>`;
+}
+function sortKeyFn(k){
+ const pi=id=>{const i=S.pillars.findIndex(p=>p.id===id);return i<0?99:i};
+ return{score:g=>-M.score(g,[],T,BEHIND).score,pri:g=>+g.pri||4,pillar:g=>pi(g.pillar),
+  format:g=>{const i=M.FORMATS.indexOf(g.format);return i<0?99:i},stage:g=>{const i=M.STAGES.indexOf(g.stage);return i<0?99:-i},
+  title:g=>g.title.toLowerCase()}[k];
+}
+function applySort(){
+ if(!S.sortKeys.length)return;
+ const bl=backlogGoals(),rest=datedGoals(),fs=S.sortKeys.map(sortKeyFn);
+ const cmp=(a,b)=>{if(a.done!==b.done)return a.done?1:-1;for(const f of fs){const x=f(a),y=f(b);if(x<y)return-1;if(x>y)return 1}return 0};
+ S.goals=[...bl.sort(cmp),...rest];
+}
+function sortClick(k){
  snap();
- const bl=backlogGoals(),rest=datedGoals();
- const key=g=>[-(g.done?-1:M.score(g,[],T,BEHIND).score),+g.pri||4];
- bl.sort((a,b)=>{const x=key(a),y=key(b);return x[0]-y[0]||x[1]-y[1]});
- S.goals=[...bl,...rest];save();bl.forEach(g=>fresh.add(g.id));render();toast('Backlog ranked by score',true);
+ if(k==='')S.sortKeys=[];
+ else if(S.sortKeys.includes(k))S.sortKeys=S.sortKeys.filter(x=>x!==k);
+ else S.sortKeys=[...S.sortKeys,k].slice(-3);
+ applySort();save();render();
 }
 
 /* flyout menu */
@@ -920,13 +949,14 @@ menu.addEventListener('keydown',e=>{
  else if(e.key==='ArrowUp'){e.preventDefault();bs[(i-1+bs.length)%bs.length].focus()}
  else if(e.key==='Escape'){const id=menuFor;closeMenu();liOf(id)?.querySelector('.more')?.focus()}
 });
-document.addEventListener('pointerdown',e=>{if(!menu.hidden&&!e.target.closest('#menu,.more'))closeMenu();if(!$('#fpanel').hidden&&!e.target.closest('.fwrap'))setFilters(false)});
+document.addEventListener('pointerdown',e=>{if(!menu.hidden&&!e.target.closest('#menu,.more'))closeMenu();if(!$('#fpanel').hidden&&!e.target.closest('.fwrap'))setFilters(false);if(sortOpen&&!e.target.closest('.swrap')){sortOpen=false;if(S.view==='backlog')render()}});
 addEventListener('scroll',closeMenu,{passive:true});addEventListener('resize',closeMenu);
 
 /* clicks in the tree and backlog */
 function treeClick(e){
- const b=e.target.closest('[data-a]');if(!b)return;
- if(b.dataset.a==='sortscore')return sortByScore();
+ const b=e.target.closest('[data-a],[data-sk]');if(!b)return;
+ if(b.dataset.sk!==undefined)return sortClick(b.dataset.sk);
+ if(b.dataset.a==='sortopen'){sortOpen=!sortOpen;return render()}
  const li=b.closest('.nd');if(!li)return;
  const id=li.dataset.id;
  ({done:()=>complete(id,li,b),tog:()=>toggle(id,li),edit:()=>sheet('edit',id),menu:()=>openMenu(id,b)})[b.dataset.a]?.();
@@ -1174,7 +1204,7 @@ $('#hide').addEventListener('change',e=>{S.hide=e.target.checked;save();S.goals.
 $('#newg').onclick=()=>sheet('goal');
 $('#tu').onclick=()=>{$('#toast').classList.remove('on');undo()};
 $('#clr').onclick=()=>{snap();M.clearSamples(S.goals);save();render();toast('Examples cleared. Your own tasks stayed.',true)};
-function loadExample(){const keep={hide:S.hide,perWeek:S.perWeek,templates:S.templates,pillars:S.pillars,headerOpen:S.headerOpen};const ex=sample();S={...ex,...keep,goals:[...S.goals.filter(g=>!g.sample),...ex.goals],view:'tree'};all().forEach(n=>fresh.add(n.id));save();render()}
+function loadExample(){const keep={hide:S.hide,perWeek:S.perWeek,sortKeys:S.sortKeys,templates:S.templates,pillars:S.pillars,headerOpen:S.headerOpen};const ex=sample();S={...ex,...keep,goals:[...S.goals.filter(g=>!g.sample),...ex.goals],view:'tree'};all().forEach(n=>fresh.add(n.id));save();render()}
 $('#reset').onclick=()=>{snap();loadExample();toast('Example loaded',true)};
 async function exportData(){
  if(!window.branchline||!window.branchline.exportData)return toast('Export needs the desktop app');

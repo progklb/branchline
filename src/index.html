@@ -638,7 +638,7 @@ function all(list=S.goals,out=[]){for(const x of list){out.push(x);all(x.kids,ou
 const setDone=(n,v)=>{n.done=v;if(v)n.kids.forEach(k=>setDone(k,v))};
 const touch=n=>{n.sample=false};
 const filt=()=>!!q||pris.size>0||pils.size>0||fmts.size>0;
-const selfMatch=(n,ps=[])=>(!q||(n.title+' '+n.desc).toLowerCase().includes(q))&&(!pris.size||pris.has(+n.pri))&&(!fmts.size||fmts.has(n.format))&&(!pils.size||pils.has(M.pillarOf(n,ps)));
+const selfMatch=(n,ps=[])=>keepVis.has(n.id)||(!q||(n.title+' '+n.desc).toLowerCase().includes(q))&&(!pris.size||pris.has(+n.pri))&&(!fmts.size||fmts.has(n.format))&&(!pils.size||pils.has(M.pillarOf(n,ps)));
 const show=(n,ps=[])=>!(S.hide&&n.done)&&(selfMatch(n,ps)||n.kids.some(k=>show(k,[...ps,n])));
 const pathText=ps=>ps.length?'in '+ps.map(p=>p.title).join(' › '):'';
 const pil=id=>S.pillars.find(p=>p.id===id);
@@ -705,7 +705,7 @@ function render(){
  $('#blc').textContent=backlogGoals().filter(g=>!g.done).length||'';
  $('#clr').hidden=!M.hasSamples(S.goals);
  BEHIND=M.balance(S.goals,S.pillars,WK).behind;
- const fk=[q,...pris,...pils,...fmts].join('|');if(fk!==lastFilt){fshut.clear();lastFilt=fk}
+ const fk=[q,...pris,...pils,...fmts].join('|');if(fk!==lastFilt){fshut.clear();keepVis.clear();lastFilt=fk}
  const fc=pris.size+pils.size+fmts.size+(S.hide?1:0);$('#fcount').textContent=fc||'';
  ({backlog:renderBacklog,tree:renderTree,week:renderWeek,pipe:renderPipe})[S.view]();
  fresh.clear();
@@ -847,6 +847,8 @@ function del(id){
 // While filtering, everything that matches starts open, and collapsing only lasts for that filtered view,
 // so it doesn't change how the task is folded normally.
 const fshut=new Set();let lastFilt='';
+// Items added or edited while a search or filter is on stay visible until the filters change.
+const keepVis=new Set();
 const isShut=n=>filt()?fshut.has(n.id):n.shut;
 function toggle(id,li){
  const n=find(id).n,f=filt();
@@ -1116,10 +1118,11 @@ fm.addEventListener('submit',e=>{
   }else{const p=find(target).n;p.kids.push(n);p.shut=false;touch(p)}
   (path(nid)||[]).forEach(a=>{a.done=false});
  }
+ const hidden=filt()&&!selfMatch(find(nid).n,path(nid)||[]);if(hidden)keepVis.add(nid);
  save();dlg.close();render();
  const el=liOf(nid);
  if(el){el.scrollIntoView({block:'center',behavior:calm.matches?'auto':'smooth'});el.classList.add('flash')}
- toast(mode==='edit'?(due&&!find(nid).parent&&S.view==='tree'?'Scheduled':'Saved'):(mode==='goal'&&!due?'Added to backlog: ':'Added: ')+(mode==='edit'?'':title),true);
+ toast(mode==='edit'?(due&&!find(nid).parent&&S.view==='tree'?'Scheduled':'Saved'):(mode==='goal'&&!due?'Added to backlog: ':'Added: ')+(mode==='edit'?'':title)+(hidden?'. Shown although your search or filters would hide it.':''),true);
 });
 $('#fx').onclick=()=>dlg.close();
 $('#frm').onclick=()=>{dlg.close();del(target)};

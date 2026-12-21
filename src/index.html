@@ -106,6 +106,7 @@ header .wrap{position:relative}
       <button class="fbtn" id="fbtn" aria-expanded="false" aria-controls="fpanel"><svg viewBox="0 0 20 20"><path d="M3 5h14M6 10h8M9 15h2"/></svg>Filters<b id="fcount"></b></button>
       <div class="fpanel" id="fpanel" hidden>
         <div><h5>Pillar</h5><div class="chips" id="pills" role="group" aria-label="Filter by pillar"></div></div>
+        <div><h5>Format</h5><div class="chips" id="fmts" role="group" aria-label="Filter by format"></div></div>
         <div><h5>Priority</h5><div class="chips" id="chips" role="group" aria-label="Filter by priority"></div></div>
         <label class="sw"><input type="checkbox" id="hide"> Hide done</label>
         <button class="fx" id="fclear">Clear filters</button>
@@ -333,6 +334,19 @@ main{padding:26px 0 120px}
 .wkh{display:flex;flex-wrap:wrap;align-items:flex-end;gap:10px}
 .slots{grid-template-columns:repeat(var(--n,3),minmax(0,1fr))}
 .slots.n1{max-width:420px}.slots.n2{max-width:700px}
+/* formats */
+.fi{display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:600;color:var(--mute)}
+.fi svg,.fg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.fg{vertical-align:-2px;margin-right:5px;color:var(--mute)}
+.fchip .fg{margin-right:2px}
+.fchip[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.fchip[aria-pressed=true] .fg{color:var(--bg)}
+.fseg{display:flex;flex-wrap:wrap}.fseg label{flex:1 1 80px}
+.fseg span{--c:var(--ink)}.fseg span::before{display:none}
+.fseg input:checked+span{color:var(--bg)}.fseg input:checked+span .fg{color:var(--bg)}
+.fline{margin:12px 0 0;font-size:14px;font-weight:600}
+.fline span{font-weight:400;color:var(--mute);font-size:13px;margin-left:6px}
+.cd b .fg{margin-right:4px}
 /* pillar balance */
 .lnk{border:0;background:none;color:var(--p3);text-decoration:underline;font:inherit;font-size:13px;font-weight:500;padding:0 0 0 6px;cursor:pointer}
 .bal{display:grid;gap:8px}
@@ -450,6 +464,9 @@ form.drop{outline:3px dashed var(--acc);outline-offset:-8px}
     <div><div style="font-size:14px;font-weight:600;margin-bottom:5px">Pillar <button type="button" class="lnk" id="fpiledit">Edit pillars</button></div>
       <div class="seg seg3" id="fpil"></div>
     </div>
+    <div><div style="font-size:14px;font-weight:600;margin-bottom:5px">Format <span class="duehint">· stories and prints don't use a weekly slot</span></div>
+      <div class="seg fseg" id="ffmt"></div>
+    </div>
     <label>Stage<select id="fst"><option value="">Not a post (no stage)</option><option value="idea">Idea (not shot yet)</option><option value="shot">Shot (in the archive, not edited)</option><option value="edited">Edited</option><option value="captioned">Captioned</option><option value="scheduled">Scheduled</option><option value="posted">Posted</option></select></label>
     <div><div style="font-size:14px;font-weight:600;margin-bottom:5px">Priority</div>
       <div class="seg">
@@ -508,7 +525,7 @@ const diff=s=>M.daysBetween(T,s);
 const MS=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 const ML=['January','February','March','April','May','June','July','August','September','October','November','December'];
 const calm=matchMedia('(prefers-reduced-motion: reduce)');
-const node0=(title,f={})=>({id:uid(),title,pri:4,due:'',desc:'',kids:[],done:false,shut:false,pillar:'',stage:'',pick:'',refs:[],sample:false,...f});
+const node0=(title,f={})=>({id:uid(),title,pri:4,due:'',desc:'',kids:[],done:false,shut:false,pillar:'',stage:'',pick:'',format:'',postedAt:'',refs:[],sample:false,...f});
 const mk=(title,pri=4,due='',desc='',kids=[],done=false,x={})=>node0(title,{pri,due,desc,kids,done,...x});
 const WK=M.weekOf(T),LWK=M.addDays(WK,-7);
 const VIEWS=['backlog','tree','week','pipe'];
@@ -517,19 +534,20 @@ function sample(){
  const goals=[
  mk('2026 best-of carousel',1,plus(-3),'Top 10 frames of the year, 4:5 crops, one cohesive grade.',[
   mk('Cull archive to top 50',2,plus(-10),'',[],true),
-  mk('Grade final 10',1,plus(1),'',[],false,{stage:'edited',pick:WK}),
+  mk('Grade final 10',1,plus(1),'',[],false,{stage:'edited',pick:WK,format:'carousel'}),
   mk('Write carousel caption',3,plus(2),'',[],false,{stage:'idea'})],false,{pillar:'portfolio'}),
  mk('Pin three "book me" posts',1,plus(2),'Three pinned posts that say what I shoot and how to book me. Link in bio to the contact page.',[],false,{pillar:'portfolio',stage:'idea'}),
  mk('Ridge-line hike series (6 posts)',2,plus(5),'One big hike, one carousel plus follow-ups.',[
-  mk('Gear flat-lay',3,plus(-6),'',[],true,{stage:'posted',pick:LWK}),
-  mk('Summit sunrise carousel',1,plus(2),'',[],false,{stage:'scheduled',pick:WK}),
-  mk('Trail details reel',3,'','',[],false,{stage:'edited',pick:LWK}),
+  mk('Gear flat-lay',3,plus(-6),'',[],true,{stage:'posted',pick:LWK,format:'photo',postedAt:plus(-6)}),
+  mk('Stories: trail POV clips',3,plus(-1),'',[],true,{stage:'posted',format:'story',postedAt:plus(-1)}),
+  mk('Summit sunrise carousel',1,plus(2),'',[],false,{stage:'scheduled',pick:WK,format:'carousel'}),
+  mk('Trail details reel',3,'','',[],false,{stage:'edited',pick:LWK,format:'reel'}),
   mk('Camp at night',3,'','',[],false,{stage:'idea'})],false,{pillar:'adventure'}),
  mk('Golden hour portrait series',2,plus(9),'Six portraits, warm backlight, 85mm. Aim for consistent rim light.',[
   mk('Book three models',2,plus(-2),'',[],true),
   mk('Scout locations',2,plus(4),'',[mk('Old quarry at sunset',3),mk('Rooftop on 5th',3,'','',[],true)]),
   mk('Shoot day',1,plus(8),'Reflector, 85mm, ND filter, spare batteries.'),
-  mk('Portrait 1 of 6',2,'','',[],false,{stage:'captioned',pick:WK}),
+  mk('Portrait 1 of 6',2,'','',[],false,{stage:'captioned',pick:WK,format:'photo'}),
   mk('Portraits 2 to 6',3,'','',[],false,{stage:'idea'})],false,{pillar:'portfolio'}),
  mk('Bikepacking overnighter',3,plus(20),'Gravel loop, wild camp, sunrise ride out.',[
   mk('Plan route',3,plus(6),'',[],true),
@@ -544,6 +562,7 @@ function sample(){
  mk('Coffee table book: Trails',2,'','A book of the best trail photos so far.',[mk('Gather the candidate pool',3),mk('Rough sequence and chapters',2)],false,{pillar:'portfolio'}),
  mk('Old harbour street set',2,'','Archive shots from a city walk last spring. Black and white.',[],false,{pillar:'portfolio',stage:'shot'}),
  mk('Autumn leaves close-ups',3,'','Shot last month, still to edit.',[],false,{pillar:'adventure',stage:'shot'}),
+ mk('A3 landscape print sale',3,'','Three best landscapes as A3 prints for friends and family.',[],false,{pillar:'portfolio',stage:'idea',format:'print'}),
  mk('Night sky over the campsite',4,'','',[],false,{pillar:'adventure',stage:'idea'}),
  mk('Sell the old 24-70',4,'','Clean, photograph, list.'),
  mk('New-moon astro timelapse',3,'','',[mk('Check moon calendar',4,'','',[],true),mk('Test intervalometer settings',3)],false,{pillar:'adventure'}),
@@ -581,14 +600,23 @@ function cnt(n){let t=0,d=0;for(const k of n.kids){t++;if(k.done)d++;const c=cnt
 function all(list=S.goals,out=[]){for(const x of list){out.push(x);all(x.kids,out)}return out}
 const setDone=(n,v)=>{n.done=v;if(v)n.kids.forEach(k=>setDone(k,v))};
 const touch=n=>{n.sample=false};
-const filt=()=>!!q||pris.size>0||pils.size>0;
-const selfMatch=(n,ps=[])=>(!q||(n.title+' '+n.desc).toLowerCase().includes(q))&&(!pris.size||pris.has(+n.pri))&&(!pils.size||pils.has(M.pillarOf(n,ps)));
+const filt=()=>!!q||pris.size>0||pils.size>0||fmts.size>0;
+const selfMatch=(n,ps=[])=>(!q||(n.title+' '+n.desc).toLowerCase().includes(q))&&(!pris.size||pris.has(+n.pri))&&(!fmts.size||fmts.has(n.format))&&(!pils.size||pils.has(M.pillarOf(n,ps)));
 const show=(n,ps=[])=>!(S.hide&&n.done)&&(selfMatch(n,ps)||n.kids.some(k=>show(k,[...ps,n])));
 const pathText=ps=>ps.length?'in '+ps.map(p=>p.title).join(' › '):'';
 const pil=id=>S.pillars.find(p=>p.id===id);
 const pc=id=>pil(id)?.color||'var(--branch)';
 const pill=id=>{const p=pil(id);return p?`<span class="pl" style="--pc:${p.color}">${esc(p.name)}</span>`:''};
 let BEHIND=new Set();
+const FI={photo:'<rect x="3" y="4.5" width="14" height="11" rx="2"/><circle cx="10" cy="10" r="2.8"/>',
+ carousel:'<rect x="5.5" y="4" width="9" height="12" rx="1.5"/><path d="M2.5 6.5v7M17.5 6.5v7"/>',
+ reel:'<rect x="3" y="3" width="14" height="14" rx="3.5"/><path d="M8.5 7.3v5.4l4.3-2.7z" fill="currentColor" stroke="none"/>',
+ story:'<circle cx="10" cy="10" r="6.8" stroke-dasharray="3.2 2.1"/><circle cx="10" cy="10" r="2" fill="currentColor" stroke="none"/>',
+ print:'<path d="M6 7.5V3.5h8v4"/><rect x="3" y="7.5" width="14" height="6.5" rx="1.5"/><path d="M6 11.5h8v5H6z"/>'};
+const PLURAL={photo:'photos',carousel:'carousels',reel:'reels',story:'stories',print:'prints',other:'no format'};
+const fmtIcon=f=>f?`<span class="fi" title="${M.FORMAT_NAMES[f]}"><svg viewBox="0 0 20 20">${FI[f]}</svg>${M.FORMAT_NAMES[f]}</span>`:'';
+const fmtGlyph=f=>f?`<svg class="fg" viewBox="0 0 20 20" aria-label="${M.FORMAT_NAMES[f]}"><title>${M.FORMAT_NAMES[f]}</title>${FI[f]}</svg>`:'';
+const fmts=new Set();
 const stageChip=n=>{if(!n.stage)return'';const i=M.STAGES.indexOf(n.stage);return`<span class="sg ${n.stage}"><i>${M.STAGES.map((_,j)=>`<u class="${j<=i?'on':''}"></u>`).join('')}</i>${M.STAGE_NAMES[n.stage]}</span>`};
 const backlogGoals=()=>S.goals.filter(g=>!g.due);
 const datedGoals=()=>S.goals.filter(g=>g.due);
@@ -625,7 +653,7 @@ function node(n,goal,delay,ps=[],ctx={}){
  const ring=t?`<span class="pr${d===t?' full':''}"><svg class="rg" viewBox="0 0 20 20"><circle cx="10" cy="10" r="8"/><circle class="f" cx="10" cy="10" r="8" style="stroke-dashoffset:${(50.27*(1-d/t)).toFixed(2)}"/></svg>${d}/${t}</span>`:'';
  let sc='';
  if(ctx.score&&!n.done){const r=M.score(n,ps,T,BEHIND);sc=`<span class="bsc" title="Score ${r.score}/3: ${r.reasons.join(', ')||'none'}">${[0,1,2].map(j=>`<u class="${j<r.score?'on':''}"></u>`).join('')}</span>`}
- const meta=sc+(n.pick===WK?'<span class="pk">★ This week</span>':'')+pill(n.pillar)+stageChip(n)+chip(n,goal)+ring+(n.desc?'<span class="nt">notes</span>':'')+refsMeta(n);
+ const meta=sc+(n.pick===WK?'<span class="pk">★ This week</span>':'')+fmtIcon(n.format)+pill(n.pillar)+stageChip(n)+chip(n,goal)+ring+(n.desc?'<span class="nt">notes</span>':'')+refsMeta(n);
  const drag=!goal||ctx.drag;
  const kh=open?`<ul class="kids">${kids.map((k,j)=>node(k,false,delay+140+j*70,[...ps,n],{})).join('')}</ul>`:'';
  return`<li class="nd p${+n.pri||4}${goal?' goal':''}${n.done?' done':''}${late?' late':''}${fresh.has(n.id)?' new':''}" data-id="${esc(n.id)}" style="--d:${Math.min(delay,1600)}ms">${pin}<div class="row"${drag?' draggable="true"':''}><button class="chk" data-a="done" aria-label="${n.done?'Mark incomplete':'Complete'}: ${esc(n.title)}">${tick}</button><button class="bd" data-a="edit" title="Open"><span class="t">${esc(n.title)}</span><span class="mt">${meta}</span></button>${kids.length?`${n.shut&&!filt()?`<span class="cn">${kids.length}</span>`:''}<button class="tg${n.shut&&!filt()?' shut':''}" data-a="tog" aria-label="${n.shut?'Expand':'Collapse'} subtasks">${chev}</button>`:''}<button class="more" data-a="menu" aria-haspopup="menu" aria-expanded="false" aria-label="More actions for ${esc(n.title)}">${dots}</button></div>${kh}</li>`;
@@ -639,7 +667,7 @@ function render(){
  $('#blc').textContent=backlogGoals().filter(g=>!g.done).length||'';
  $('#clr').hidden=!M.hasSamples(S.goals);
  BEHIND=M.balance(S.goals,S.pillars,WK).behind;
- const fc=pris.size+pils.size+(S.hide?1:0);$('#fcount').textContent=fc||'';
+ const fc=pris.size+pils.size+fmts.size+(S.hide?1:0);$('#fcount').textContent=fc||'';
  ({backlog:renderBacklog,tree:renderTree,week:renderWeek,pipe:renderPipe})[S.view]();
  fresh.clear();
  stats();
@@ -705,7 +733,7 @@ function renderWeek(){
   if(!x){slots.push(`<div class="slot empty" style="--d:${i*90}ms"><b>${i+1}</b>Pick ${i?'another':'one'} from the list below</div>`);continue}
   const {n,parents}=x,pl=M.pillarOf(n,parents),si=M.STAGES.indexOf(n.stage),nx=M.STAGES[si+1];
   slots.push(`<div class="slot ${n.stage}" style="--pc:${pc(pl)};--d:${i*90}ms" data-id="${esc(n.id)}">
-   <div class="mt">${pill(pl)}${chip(n,false)}${refsMeta(n)}</div>
+   <div class="mt">${fmtIcon(n.format)}${pill(pl)}${chip(n,false)}${refsMeta(n)}</div>
    <div class="st">${esc(n.title)}</div><div class="in">${esc(pathText(parents))}</div>
    <div><div class="slab"><span>${n.stage?M.STAGE_NAMES[n.stage]:'Not started'}</span><span>${Math.max(si+1,0)}/${M.STAGES.length}</span></div>
    <div class="stepper">${M.STAGES.map((s,j)=>`<span class="${j<=si?'on':''}" title="${M.STAGE_NAMES[s]}"></span>`).join('')}</div></div>
@@ -714,7 +742,7 @@ function renderWeek(){
  }
  const sg=M.suggestions(S.goals,T,8,S.pillars).filter(x=>selfMatch(x.n,x.parents));
  const W={behind:'Behind target',ready:'Ready',timely:'Timely'};
- const sug=sg.length?sg.map((x,i)=>`<li data-id="${esc(x.n.id)}" style="animation:rise .4s ${i*50}ms both"><span class="sc" title="Score ${x.score} of 3">${[0,1,2].map(j=>`<u class="${j<x.score?'on':''}"></u>`).join('')}</span><span class="tx"><b>${esc(x.n.title)}</b><span>${pill(M.pillarOf(x.n,x.parents))} ${[x.n.stage?M.STAGE_NAMES[x.n.stage]:'',x.n.due||x.parents.length?'':'Backlog',esc(pathText(x.parents))].filter(Boolean).join(' · ')}</span></span><span class="why">${x.reasons.map(r=>`<em>${W[r]}</em>`).join('')}</span><button data-a="pick" ${full?'disabled':''}>Pick</button></li>`).join(''):'<li class="none">Nothing waiting. Give a task a stage (start with Idea) and it shows up here.</li>';
+ const sug=sg.length?sg.map((x,i)=>`<li data-id="${esc(x.n.id)}" style="animation:rise .4s ${i*50}ms both"><span class="sc" title="Score ${x.score} of 3">${[0,1,2].map(j=>`<u class="${j<x.score?'on':''}"></u>`).join('')}</span><span class="tx"><b>${fmtGlyph(x.n.format)}${esc(x.n.title)}</b><span>${pill(M.pillarOf(x.n,x.parents))} ${[x.n.stage?M.STAGE_NAMES[x.n.stage]:'',x.n.due||x.parents.length?'':'Backlog',esc(pathText(x.parents))].filter(Boolean).join(' · ')}</span></span><span class="why">${x.reasons.map(r=>`<em>${W[r]}</em>`).join('')}</span><button data-a="pick" ${full?'disabled':''}>Pick</button></li>`).join(''):'<li class="none">Nothing waiting. Give a task a stage (start with Idea) and it shows up here.</li>';
  const lp=M.picks(S.goals,LWK),lpd=lp.filter(x=>x.n.stage==='posted'),left=lp.filter(x=>x.n.stage!=='posted'&&!x.n.done);
  const rv=lp.length?`<div class="rv"><p><b>Last week you posted ${lpd.length} of ${lp.length}.</b> ${lpd.map(x=>esc(x.n.title)).join(', ')}</p>${left.length?`<p>Still open: ${left.map(x=>`${esc(x.n.title)} (${x.n.stage?M.STAGE_NAMES[x.n.stage]:'not started'})`).join(', ')}</p><div class="acts"><button data-a="carry" ${full?'disabled':''}>Carry ${left.length>1?'them':'it'} over to this week</button></div>`:'<p>Nothing left over. Nice.</p>'}</div>`:'';
  $('#v-week').innerHTML=`<div class="wk">
@@ -722,6 +750,7 @@ function renderWeek(){
    <div class="cad">Posts per week <span class="seg">${[1,2,3].map(k=>`<button data-a="cad" data-n="${k}" aria-pressed="${S.perWeek===k}">${k}</button>`).join('')}</span></div></div>
   <p class="lede">${S.perWeek===1?'One post this week.':S.perWeek===2?'Two posts this week.':'Three posts, no more.'} Move each one through Idea → Shot → Edited → Captioned → Scheduled → Posted. If it's edited, it's good enough.</p>
   <div class="slots n${N}" style="--n:${N}">${slots.join('')}</div>
+  ${fmtLine()}
   <h3>Suggestions <small>Scored on pillars behind target, readiness and timing</small></h3>
   <ul class="sug">${sug}</ul>
   ${balanceHtml()}
@@ -732,7 +761,7 @@ function renderPipe(){
  const cols=M.pipeline(S.goals);
  $('#v-pipe').innerHTML=`<div class="pp"><h2>Pipeline</h2><p class="lede">Batch by stage, not by post: clear one column at a time. Use ‹ and › to move a post.</p><div class="cols">${M.STAGES.map((s,ci)=>{
   const items=cols[s].filter(x=>selfMatch(x.n,x.parents));
-  return`<div class="col"><h4>${M.STAGE_NAMES[s]}<span>${items.length}</span></h4>${items.map((x,i)=>`<div class="cd" data-id="${esc(x.n.id)}" style="--pc:${pc(M.pillarOf(x.n,x.parents))};--d:${ci*60+i*40}ms"><b>${esc(x.n.title)}</b><span>${esc(pathText(x.parents))||(x.n.due?fmtDay(x.n.due):'Backlog')}</span><nav><button data-a="back" aria-label="Back one stage" ${ci===0?'disabled':''}>‹</button>${x.n.pick===WK?'<em title="Picked this week">★</em>':''}<button data-a="step" aria-label="Forward one stage" ${ci===M.STAGES.length-1?'disabled':''}>›</button></nav></div>`).join('')}</div>`}).join('')}</div></div>`;
+  return`<div class="col"><h4>${M.STAGE_NAMES[s]}<span>${items.length}</span></h4>${items.map((x,i)=>`<div class="cd" data-id="${esc(x.n.id)}" style="--pc:${pc(M.pillarOf(x.n,x.parents))};--d:${ci*60+i*40}ms"><b>${fmtGlyph(x.n.format)}${esc(x.n.title)}</b><span>${esc(pathText(x.parents))||(x.n.due?fmtDay(x.n.due):'Backlog')}</span><nav><button data-a="back" aria-label="Back one stage" ${ci===0?'disabled':''}>‹</button>${x.n.pick===WK?'<em title="Picked this week">★</em>':''}<button data-a="step" aria-label="Forward one stage" ${ci===M.STAGES.length-1?'disabled':''}>›</button></nav></div>`).join('')}</div>`}).join('')}</div></div>`;
 }
 
 /* actions */
@@ -782,7 +811,7 @@ function toggle(id,li){
 }
 function stepTask(id,dir){
  const r=find(id);if(!r)return;snap();
- const was=r.n.done,st=M.step(r.n,dir);touch(r.n);
+ const was=r.n.done,st=M.step(r.n,dir,T);touch(r.n);
  if(was&&!r.n.done)path(id).forEach(a=>a.done=false);
  save();render();
  toast(st==='posted'?'Posted: '+r.n.title:r.n.title+' → '+M.STAGE_NAMES[st],true);
@@ -790,6 +819,7 @@ function stepTask(id,dir){
 }
 function pickTask(id){
  const r=find(id);if(!r)return;
+ if(!M.isFeed(r.n)&&r.n.pick!==WK)return toast(`${M.FORMAT_NAMES[r.n.format]}s don't use a weekly slot. Track them in the Pipeline.`);
  if(r.n.pick===WK){snap();r.n.pick='';save();render();toast('Unpicked: '+r.n.title,true);return}
  if(M.picks(S.goals,WK).length>=S.perWeek)return toast(`That's your ${S.perWeek} for this week. Unpick one first.`);
  snap();r.n.pick=WK;touch(r.n);save();render();toast('Picked for this week: '+r.n.title,true);
@@ -828,7 +858,7 @@ function openMenu(id,btn){
  it.push(['edit','✎','Open and edit']);
  it.push(['add','+','Add subtask']);
  if(n.stage!=='posted')it.push(['step','→',n.stage?'Mark '+M.STAGE_NAMES[M.STAGES[M.STAGES.indexOf(n.stage)+1]]:'Make it a post (Idea)']);
- if(!n.done||n.pick===WK)it.push(['pick','★',n.pick===WK?'Unpick from this week':'Pick for this week']);
+ if((!n.done&&M.isFeed(n))||n.pick===WK)it.push(['pick','★',n.pick===WK?'Unpick from this week':'Pick for this week']);
  if(top)it.push(n.due?['unsched','↩','Move to backlog']:['sched','📅','Schedule…']);
  it.push('-');
  if(n.kids.length)it.push(['tpl','⧉','Save as template']);
@@ -934,6 +964,7 @@ function sheet(m,id,opt={}){
  const p=m==='edit'?n.pri:m==='add'?n.pri:3;
  document.querySelectorAll('[name=pri]').forEach(r=>r.checked=+r.value===+p);
  drawPilRadios(m==='edit'?n.pillar:'');
+ drawFmtRadios(m==='edit'?n.format:'');
  $('#fst').value=m==='edit'?n.stage:(m==='add'&&(M.pillarOf(n,path(n.id)||[])||n.stage)?'idea':'');
  draftRefs=m==='edit'?n.refs.map(r=>({...r})):[];drawRefs();$('#flink').value='';
  $('#frm').style.display=m==='edit'?'':'none';
@@ -949,6 +980,7 @@ $('#ftpl').addEventListener('change',()=>{
  if(!$('#ft').value.trim()||$('#ft').value===prevName)$('#ft').value=t.name;
  if(!$('#fd').value.trim()||$('#fd').value===templates().find(x=>x.name===prevName)?.desc)$('#fd').value=t.desc||'';
  if(pil(t.pillar))drawPilRadios(t.pillar);
+ drawFmtRadios(t.format||'');
  $('#ftpln').textContent=`Adds ${t.kids.length} subtasks: ${t.kids.slice(0,4).map(k=>k.title).join(', ')}${t.kids.length>4?'…':''}. With a date, subtasks get dates around it.`;
 });
 $('#ftpldel').onclick=()=>{const id=$('#ftpl').value;S.templates=S.templates.filter(t=>t.id!==id);save();fillTemplates();$('#ftpl').value='';$('#ftpldel').hidden=true;$('#ftpln').textContent='';tplApplied=null;toast('Template removed')};
@@ -1004,16 +1036,16 @@ fm.addEventListener('submit',e=>{
  const title=$('#ft').value.trim();if(!title)return;
  const pri=+(document.querySelector('[name=pri]:checked')||{value:4}).value;
  const desc=$('#fd').value.trim(),due=$('#fdue').value;
- const pillar=(document.querySelector('[name=pil]:checked')||{value:''}).value,stage=$('#fst').value;
+ const pillar=(document.querySelector('[name=pil]:checked')||{value:''}).value,stage=$('#fst').value,format=(document.querySelector('[name=fmt]:checked')||{value:''}).value;
  const refs=draftRefs.slice();
  snap();let nid;
  if(mode==='edit'){
-  const t=find(target).n,wasDated=!!t.due;Object.assign(t,{title,desc,due,pri,pillar,stage,refs});touch(t);if(stage==='posted')t.done=true;nid=target;
+  const t=find(target).n,wasDated=!!t.due;Object.assign(t,{title,desc,due,pri,pillar,stage,format,refs});touch(t);if(stage==='posted'){t.done=true;t.postedAt=t.postedAt||T}else t.postedAt='';nid=target;
   if(!find(target).parent&&wasDated!==!!due){S.view=due?'tree':'backlog';}
  }else{
-  const n=node0(title,{pri,due,desc,done:stage==='posted',pillar,stage,refs});nid=n.id;fresh.add(nid);
+  const n=node0(title,{pri,due,desc,done:stage==='posted',pillar,stage,format,refs,postedAt:stage==='posted'?T:''});nid=n.id;fresh.add(nid);
   if(mode==='goal'){
-   if(tplApplied){const r=M.fromTemplate(tplApplied,due,(t,f)=>node0(t,f));n.kids=r.kids;if(!pillar&&pil(r.pillar))n.pillar=r.pillar;n.kids.forEach(k=>fresh.add(k.id))}
+   if(tplApplied){const r=M.fromTemplate(tplApplied,due,(t,f)=>node0(t,f));n.kids=r.kids;if(!pillar&&pil(r.pillar))n.pillar=r.pillar;if(!format)n.format=r.format;n.kids.forEach(k=>fresh.add(k.id))}
    S.goals.push(n);
    if(!due&&S.view==='tree')S.view='backlog';
    if(due&&S.view==='backlog')S.view='tree';
@@ -1043,6 +1075,15 @@ document.addEventListener('click',e=>{
  const id=im.closest('[data-id]')?.dataset.id,r=id&&find(id);if(!r)return;
  e.preventDefault();e.stopImmediatePropagation();lightbox(imgsOf(r.n),+im.dataset.zi||0);
 },true);
+
+/* formats */
+$('#fmts').innerHTML=M.FORMATS.map(f=>`<button class="chip fchip" data-f="${f}" aria-pressed="false">${fmtGlyph(f)}${M.FORMAT_NAMES[f]}</button>`).join('');
+$('#fmts').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;const f=b.dataset.f;fmts.has(f)?fmts.delete(f):fmts.add(f);b.setAttribute('aria-pressed',fmts.has(f));render()});
+function drawFmtRadios(sel){$('#ffmt').innerHTML=['',...M.FORMATS].map(f=>`<label><input type="radio" name="fmt" value="${f}" ${f===(sel||'')?'checked':''}><span>${f?fmtGlyph(f)+M.FORMAT_NAMES[f]:'None'}</span></label>`).join('')}
+function fmtLine(){
+ const m=M.formatMix(S.goals,WK),parts=[...M.FORMATS,'other'].filter(f=>m[f]).map(f=>`${m[f]} ${m[f]===1&&f!=='other'?M.FORMAT_NAMES[f].toLowerCase():PLURAL[f]}`);
+ return`<p class="fline">${parts.length?'This week: '+parts.join(' · '):'Nothing picked or posted this week yet.'} <span>Stories and prints are tracked here but don't use a slot.</span></p>`;
+}
 
 /* pillar settings */
 const pdlg=$('#pillars');let draftP=[],moves={};
@@ -1086,7 +1127,7 @@ drawPillChips();
 $('#pills').addEventListener('click',e=>{if(e.target.closest('[data-a=pillars]')){setFilters(false);return pillarSheet()}const b=e.target.closest('.chip');if(!b)return;const p=b.dataset.l;pils.has(p)?pils.delete(p):pils.add(p);b.setAttribute('aria-pressed',pils.has(p));render()});
 function setFilters(open){$('#fpanel').hidden=!open;$('#fbtn').setAttribute('aria-expanded',open)}
 $('#fbtn').onclick=()=>setFilters($('#fpanel').hidden);
-$('#fclear').onclick=()=>{pris.clear();pils.clear();S.hide=false;$('#hide').checked=false;document.querySelectorAll('#fpanel .chip').forEach(b=>b.setAttribute('aria-pressed','false'));save();render()};
+$('#fclear').onclick=()=>{pris.clear();pils.clear();fmts.clear();S.hide=false;$('#hide').checked=false;document.querySelectorAll('#fpanel .chip').forEach(b=>b.setAttribute('aria-pressed','false'));save();render()};
 document.querySelector('.views').addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(!b||b.dataset.v===S.view)return;S.view=b.dataset.v;save();if(S.view==='tree'||S.view==='backlog')S.goals.forEach(g=>fresh.add(g.id));render()});
 $('#q').addEventListener('input',e=>{q=e.target.value.trim().toLowerCase();render()});
 $('#hide').checked=!!S.hide;

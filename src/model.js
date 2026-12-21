@@ -7,6 +7,12 @@
   // Shot = already in the archive, not edited yet (existing content).
   const STAGES = ['idea', 'shot', 'edited', 'captioned', 'scheduled', 'posted'];
   const READY_FROM = 2; // edited or later
+  // How a piece goes out. Stories and prints are tracked but don't count as weekly feed posts.
+  const FORMATS = ['photo', 'carousel', 'reel', 'story', 'print'];
+  const FORMAT_NAMES = { photo: 'Photo', carousel: 'Carousel', reel: 'Reel', story: 'Story', print: 'Print' };
+  const NOT_FEED = new Set(['story', 'print']);
+  /** True for things that go on the grid: they use weekly picks and count in pillar balance. */
+  const isFeed = n => !NOT_FEED.has(n.format);
   const STAGE_NAMES = { idea: 'Idea', shot: 'Shot', edited: 'Edited', captioned: 'Captioned', scheduled: 'Scheduled', posted: 'Posted' };
   // Pillars are user-editable. Each has a target share of posts (any numbers; they're normalised).
   const PALETTE = ['#6d4bd8', '#1f8a52', '#d9480f', '#0b7285', '#c2255c', '#e67700', '#5c940d', '#495057'];
@@ -53,6 +59,8 @@
   /** Fills in fields added after v0.1 so older saved roadmaps keep working. */
   function migrate(n) {
     if (typeof n.pillar !== 'string') n.pillar = '';
+    if (!FORMATS.includes(n.format)) n.format = '';
+    if (typeof n.postedAt !== 'string') n.postedAt = '';
     if (!STAGES.includes(n.stage)) n.stage = '';
     if (typeof n.pick !== 'string') n.pick = '';
     if (!Array.isArray(n.refs)) n.refs = [];
@@ -74,12 +82,12 @@
   }
 
   /** Moves a task one stage forward (or back with dir = -1). Posting it marks it done. */
-  function step(n, dir = 1) {
+  function step(n, dir = 1, today = '') {
     const i = STAGES.indexOf(n.stage);
     const next = Math.max(0, Math.min(STAGES.length - 1, i + dir));
     n.stage = i < 0 && dir < 0 ? '' : STAGES[next];
-    if (n.stage === 'posted') n.done = true;
-    else if (dir < 0 && n.done) n.done = false;
+    if (n.stage === 'posted') { n.done = true; if (!n.postedAt) n.postedAt = today; }
+    else { n.postedAt = ''; if (dir < 0 && n.done) n.done = false; }
     return n.stage;
   }
 
@@ -116,7 +124,7 @@
     walk(goals, (n, parents) => {
       const r = by[pillarOf(n, parents)];
       if (r) { r.tasks++; if (n.done) r.done++; }
-      if (n.stage === 'posted' || (week && n.pick === week)) { posts++; if (r) r.posts++; }
+      if (isFeed(n) && (n.stage === 'posted' || (week && n.pick === week))) { posts++; if (r) r.posts++; }
     });
     for (const r of rows) {
       r.share = posts ? r.posts / posts : 0;
@@ -134,11 +142,25 @@
     walk(goals, (n, parents) => {
       if (n.done || n.pick === week || n.stage === 'posted') return;
       if (!n.stage) return; // only content (things with a pipeline stage)
+      if (!isFeed(n)) return; // stories and prints don't take a weekly slot
       if (n.kids.some(k => !k.done)) return; // only leaf-level work, not whole series
       out.push({ n, parents, ...score(n, parents, today, bal.behind), deficit: deficit(pillarOf(n, parents)) });
     });
     out.sort((a, b) => b.score - a.score || b.deficit - a.deficit || (a.n.due || '9999').localeCompare(b.n.due || '9999'));
     return out.slice(0, limit);
+  }
+
+  /**
+   * Format counts for the week starting `week`: feed posts picked this week, plus stories and prints
+   * marked Posted this week (by postedAt).
+   */
+  function formatMix(goals, week) {
+    const end = addDays(week, 7), out = {};
+    walk(goals, n => {
+      const inWeek = isFeed(n) ? n.pick === week : (n.stage === 'posted' && n.postedAt >= week && n.postedAt < end);
+      if (inWeek) { const f = n.format || 'other'; out[f] = (out[f] || 0) + 1; }
+    });
+    return out;
   }
 
   /** Tasks grouped by pipeline stage. */
@@ -174,13 +196,13 @@
   /** Builds tasks from a template. `make(title, fields)` creates a node; `due` is the anchor date or ''. */
   function fromTemplate(t, due, make) {
     const build = k => make(k.title, {
-      pri: k.pri || 3, desc: k.desc || '', stage: k.stage || '',
+      pri: k.pri || 3, desc: k.desc || '', stage: k.stage || '', format: k.format || '',
       due: due && typeof k.at === 'number' ? addDays(due, k.at) : '',
       kids: (k.kids || []).map(build),
     });
     // Subtasks in date order, so the plan reads top to bottom.
     const kids = t.kids.slice().sort((a, b) => (a.at ?? 0) - (b.at ?? 0)).map(build);
-    return { pillar: t.pillar || '', desc: t.desc || '', kids };
+    return { pillar: t.pillar || '', format: t.format || '', desc: t.desc || '', kids };
   }
 
   /** Turns a task back into a template, keeping subtask dates as days from the task's date. */
@@ -191,14 +213,15 @@
       if (k.pri && k.pri !== 3) o.pri = +k.pri;
       if (k.desc) o.desc = k.desc;
       if (k.stage) o.stage = 'idea';
+      if (k.format) o.format = k.format;
       if (k.kids.length) o.kids = k.kids.map(strip);
       return o;
     };
-    return { id: 'mine-' + Date.now().toString(36), name, pillar: n.pillar || '', desc: n.desc || '', kids: n.kids.map(strip) };
+    return { id: 'mine-' + Date.now().toString(36), name, pillar: n.pillar || '', format: n.format || '', desc: n.desc || '', kids: n.kids.map(strip) };
   }
 
   return {
-    STAGES, STAGE_NAMES, READY_FROM, PALETTE, DEFAULT_PILLARS, PICKS_PER_WEEK,
+    STAGES, STAGE_NAMES, READY_FROM, FORMATS, FORMAT_NAMES, isFeed, formatMix, PALETTE, DEFAULT_PILLARS, PICKS_PER_WEEK,
     normPillars, movePillar, countPillar, balance,
     clearSamples, hasSamples, reorder, fromTemplate, toTemplate,
     ymd, parse, addDays, daysBetween, weekOf, migrate, walk, pillarOf, step, score, picks, suggestions, pipeline,

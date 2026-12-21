@@ -11,9 +11,9 @@
 
   // A shoot often becomes several sets, posted a few days apart with other shoots in between.
   const sets = (n, from, gap, label = 'Set') => Array.from({ length: n }, (_, i) =>
-    post(`${label} ${i + 1} of ${n}`, from + i * gap, { pri: i ? 3 : 2, desc: i ? 'Post a few days after the last set. Slot another shoot in between to vary the feed.' : '' }));
+    post(`${label} ${i + 1} of ${n}`, from + i * gap, { format: 'carousel', pri: i ? 3 : 2, desc: i ? 'Post a few days after the last set. Slot another shoot in between to vary the feed.' : '' }));
   const stories = (at, what = 'POV clips and stills from the trail') =>
-    k('Stories: ' + what, at, { pri: 3, desc: 'Loose, in-the-moment. Post the same day or the next.' });
+    post('Stories: ' + what, at, { format: 'story', pri: 3, desc: 'Loose, in-the-moment. Post the same day or the next.' });
 
   return [
     T('Hike', 'adventure', 'A trail day: lead lines, views, details. Anchor date is hike day.', [
@@ -31,15 +31,15 @@
       stories(0, 'setting up, the light changing'),
       k('Cull and pick the hero frame', 1),
       k('Grade the set', 3),
-      post('Hero shot', 4, { pri: 2 }),
-      post('Set 2: details and alternates', 9, { pri: 3 }),
+      post('Hero shot', 4, { format: 'photo', pri: 2 }),
+      post('Set 2: details and alternates', 9, { format: 'carousel', pri: 3 }),
     ]),
     T('Macro and close-ups', 'portfolio', 'Leaves, flowers, textures. Anchor date is shoot day.', [
       k('Find subjects in season', -3),
       k('Shoot (macro, diffuser, maybe focus stacking)', 0, { pri: 1 }),
       k('Stack, clean up and grade', 2),
-      post('Close-ups set 1', 3, { pri: 2 }),
-      post('Close-ups set 2', 8, { pri: 3 }),
+      post('Close-ups set 1', 3, { format: 'carousel', pri: 2 }),
+      post('Close-ups set 2', 8, { format: 'carousel', pri: 3 }),
     ]),
     T('Wildlife outing', 'portfolio', 'A reserve, park or birding spot. Anchor date is outing day.', [
       k('Research the spot, best times and permits', -7),
@@ -48,8 +48,8 @@
       stories(0, 'sightings as they happen'),
       k('Cull hard (keep only the sharpest)', 2, { pri: 1 }),
       k('Grade the keepers', 4),
-      post('Hero animal shot', 5, { pri: 2 }),
-      post('Set 2: behaviour and habitat', 10, { pri: 3 }),
+      post('Hero animal shot', 5, { format: 'photo', pri: 2 }),
+      post('Set 2: behaviour and habitat', 10, { format: 'carousel', pri: 3 }),
     ]),
     T('Trip', 'adventure', 'A multi-day trip: a city break, a road trip, a Camino stage. Anchor date is departure.', [
       k('Plan the route and a loose shot list', -14),
@@ -66,7 +66,7 @@
       stories(0, 'the walk in clips'),
       k('Cull and choose colour or black and white for the set', 2),
       k('Grade the set', 3),
-      post('Street set', 4, { pri: 2 }),
+      post('Street set', 4, { format: 'carousel', pri: 2 }),
     ]),
     T('Portrait session', 'portfolio', 'A personal or test shoot to build the portfolio. Anchor date is shoot day.', [
       k('Moodboard and references', -10),
@@ -75,9 +75,9 @@
       k('Shoot day', 0, { pri: 1, desc: 'Reflector, fast prime, spare batteries, model release.' }),
       k('Cull and pick selects', 1),
       k('Edit and send the model their favourites', 4),
-      post('Portrait post 1', 5, { pri: 2 }),
-      post('Portrait post 2', 9),
-      post('Behind the scenes', 12, { pri: 3 }),
+      post('Portrait post 1', 5, { format: 'photo', pri: 2 }),
+      post('Portrait post 2', 9, { format: 'photo' }),
+      post('Behind the scenes', 12, { format: 'reel', pri: 3 }),
     ]),
     T('Client or brand shoot', 'portfolio', 'A paid or pitched job. Anchor date is shoot day.', [
       k('Brief, shot list and usage agreed', -10, { pri: 1 }),
@@ -85,8 +85,8 @@
       k('Shoot day', 0, { pri: 1 }),
       k('Edit and deliver the gallery', 5, { pri: 1 }),
       k('Ask for a testimonial and permission to share', 7),
-      post('Portfolio post: the hero image', 9, { pri: 2 }),
-      post('Case study carousel', 14),
+      post('Portfolio post: the hero image', 9, { format: 'photo', pri: 2 }),
+      post('Case study carousel', 14, { format: 'carousel' }),
     ]),
     T('Best-of carousel', 'portfolio', 'A year, season or theme in ten frames. Anchor date is post day.', [
       k('Cull the archive to the top 50', -10),
@@ -94,7 +94,7 @@
       k('Grade for one consistent look', -4),
       k('Export 4:5 crops', -2),
       k('Write the caption', -1),
-      post('Post the carousel', 0, { pri: 1 }),
+      post('Post the carousel', 0, { format: 'carousel', pri: 1 }),
     ]),
     T('Zine', 'portfolio', 'A small printed run. Anchor date is launch.', [
       k('Theme and edit pool (about 60 images)', -60),
@@ -103,9 +103,9 @@
       k('Get printer quotes and pick paper', -25),
       k('Print a proof and fix it', -14, { pri: 1 }),
       k('Final print run', -7),
-      post('Launch post and pre-orders', 0, { pri: 1 }),
-      post('Flip-through reel', 3),
-    ]),
+      post('Launch post and pre-orders', 0, { format: 'carousel', pri: 1 }),
+      post('Flip-through reel', 3, { format: 'reel' }),
+    ], { format: 'print' }),
     T('Photo book', 'portfolio', 'A coffee table book. Anchor date is launch. Allow plenty of time.', [
       k('Theme, title and who it is for', -150),
       k('Gather the candidate pool', -130),
@@ -116,8 +116,17 @@
       k('Write the text and captions', -50),
       k('Order a proof', -35, { pri: 1 }),
       k('Revise and place the final order', -20),
-      post('Teaser post', -14),
-      post('Launch post and pre-orders', 0, { pri: 1 }),
-    ]),
+      post('Teaser post', -14, { format: 'carousel' }),
+      post('Launch post and pre-orders', 0, { format: 'carousel', pri: 1 }),
+    ], { format: 'print' }),
+    T('Print release', 'portfolio', 'A small run of photo prints to sell or give. Anchor date is launch.', [
+      k('Pick 3 to 6 images that work on a wall', -30, { pri: 1 }),
+      k('Order test prints on two papers', -24),
+      k('Choose sizes, paper and prices', -18),
+      k('Order the stock', -14, { pri: 1 }),
+      k('Set up the shop listing or order form', -7),
+      post('Behind the scenes: prints arriving', -3, { format: 'story' }),
+      post('Launch post', 0, { format: 'carousel', pri: 1 }),
+    ], { format: 'print' }),
   ];
 });

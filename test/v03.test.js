@@ -65,3 +65,38 @@ test('migrate adds refs and the sample flag', () => {
   assert.deepStrictEqual(n.refs, []);
   assert.strictEqual(n.sample, false);
 });
+
+test('formats: stories and prints stay out of picks, suggestions and balance', () => {
+  const today = '2026-12-16', week = M.weekOf(today);
+  const goals = [
+    mk('reel', { pillar: 'portfolio', stage: 'edited', format: 'reel' }),
+    mk('story', { pillar: 'adventure', stage: 'edited', format: 'story' }),
+    mk('print', { pillar: 'adventure', stage: 'edited', format: 'print' }),
+    mk('posted story', { pillar: 'adventure', format: 'story', stage: 'posted', done: true, postedAt: '2026-12-15' }),
+    mk('old story', { format: 'story', stage: 'posted', done: true, postedAt: '2026-12-01' }),
+    mk('picked carousel', { pillar: 'portfolio', stage: 'captioned', format: 'carousel', pick: week }),
+  ];
+  assert.deepStrictEqual(M.suggestions(goals, today).map(x => x.n.title), ['reel']);
+  const b = M.balance(goals, M.DEFAULT_PILLARS, week);
+  assert.strictEqual(b.posts, 1); // only the picked carousel
+  assert.deepStrictEqual(M.formatMix(goals, week), { carousel: 1, story: 1 });
+  assert.ok(M.isFeed(goals[0]) && !M.isFeed(goals[1]) && !M.isFeed(goals[2]) && M.isFeed(mk('none')));
+});
+
+test('step records when something was posted', () => {
+  const n = mk('s', { stage: 'scheduled' });
+  M.step(n, 1, '2026-12-17');
+  assert.strictEqual(n.postedAt, '2026-12-17');
+  M.step(n, -1, '2026-12-18');
+  assert.strictEqual(n.postedAt, '');
+});
+
+test('templates carry formats through', () => {
+  const t = TEMPLATES.find(x => x.id === 'zine');
+  const r = M.fromTemplate(t, '', (title, f) => mk(title, f));
+  assert.strictEqual(r.format, 'print');
+  assert.ok(r.kids.some(k => k.format === 'reel'));
+  const hike = M.fromTemplate(TEMPLATES.find(x => x.id === 'hike'), '', (title, f) => mk(title, f));
+  assert.ok(hike.kids.some(k => k.format === 'story' && k.stage === 'idea'));
+  for (const tp of TEMPLATES) M.walk(tp.kids.map(k => ({ ...k, kids: k.kids || [] })), k => { if (k.format) assert.ok(M.FORMATS.includes(k.format), k.title); });
+});

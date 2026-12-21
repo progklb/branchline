@@ -4,6 +4,7 @@ const sleep = ms => `await new Promise(r=>setTimeout(r,${ms}));`;
 // Every shot starts from a fresh profile, so the welcome screen shows first.
 module.exports = [
   { name: 'welcome', theme: 'light', skipWelcome: true },
+  { name: 'header-open', theme: 'light', run: `document.querySelector('#hdrt').click();` },
   { name: 'roadmap-light', theme: 'light' },
   { name: 'roadmap-dark', theme: 'dark' },
   { name: 'backlog', theme: 'light', run: view('backlog') },

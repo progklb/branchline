@@ -32,16 +32,34 @@ h1{font-size:clamp(32px,7vw,48px);line-height:1.05;margin:0;font-weight:800;lett
 .od{background:#fff;color:var(--band);padding:1px 8px;border-radius:99px;font-weight:600;font-size:13px}
 </style>
 <style>
+header{transition:padding .3s cubic-bezier(.2,.8,.2,1)}
 header .wrap{position:relative}
-.clr{position:absolute;right:16px;top:0;height:34px;border:1px solid rgba(255,255,255,.55);background:rgba(255,255,255,.12);color:#fff;border-radius:10px;padding:0 12px;font-size:13px;font-weight:600}
-.clr:hover{background:rgba(255,255,255,.22)}
+.hrow{display:flex;flex-wrap:wrap;align-items:baseline;column-gap:22px}
+.hrow h1{flex:1 0 100%;transition:font-size .3s cubic-bezier(.2,.8,.2,1)}
+.hrow .sub{flex:1 0 100%}
+.hrow .stats{flex:1 1 auto}
+.hdrt{position:absolute;right:16px;top:0;width:36px;height:36px;border:1px solid rgba(255,255,255,.5);background:rgba(255,255,255,.12);color:#fff;border-radius:10px;display:grid;place-items:center}
+.hdrt:hover{background:rgba(255,255,255,.24)}
+.hdrt svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;transition:transform .3s cubic-bezier(.3,1.4,.5,1);transform:rotate(180deg)}
+header.min{padding:10px 0 9px}
+header.min .hrow{align-items:center;flex-wrap:nowrap;padding-right:48px}
+header.min h1{flex:none;font-size:22px}
+header.min .sub{display:none}
+header.min .stats{flex-wrap:nowrap;overflow:hidden;white-space:nowrap;font-size:14px;gap:8px 18px;align-items:center}
+header.min .stats b{font-size:17px}
+header.min .bar{height:3px;margin-top:8px}
+header.min .hdrt{top:50%;margin-top:-22px;width:32px;height:32px}
+header.min .hdrt svg{transform:none}
+.foot .clr{color:var(--acc)}
 </style>
-<header>
+<header id="hdr">
   <div class="wrap">
-    <button class="clr" id="clr" hidden title="Remove the example tasks you haven't changed">Clear examples</button>
-    <h1>Branchline</h1>
-    <p class="sub">Content roadmap. Park ideas in the backlog, schedule them, then pick a few a week and ship them.</p>
-    <div class="stats" id="stats"></div>
+    <div class="hrow">
+      <h1>Branchline</h1>
+      <p class="sub">Content roadmap. Park ideas in the backlog, schedule them, then pick a few a week and ship them.</p>
+      <div class="stats" id="stats"></div>
+    </div>
+    <button class="hdrt" id="hdrt" aria-expanded="true" aria-controls="hdr" title="Show less (T)"><svg viewBox="0 0 20 20"><path d="M5 8l5 5 5-5"/></svg></button>
     <div class="bar"><i id="bar"></i></div>
   </div>
 </header>
@@ -506,7 +524,7 @@ form.drop{outline:3px dashed var(--acc);outline-offset:-8px}
 </dialog>
 <div id="menu" role="menu" hidden></div>
 <div id="toast" role="status"><span id="tm"></span><button id="tu">Undo</button></div>
-<div class="wrap"><div class="foot"><span>Keys: 1–4 switch view · N new · / search · F filters · Ctrl+Z undo</span><button id="reset">Load the example again</button></div></div>
+<div class="wrap"><div class="foot"><span>Keys: 1–4 switch view · N new · / search · F filters · T header · Ctrl+Z undo</span><span><button id="reset">Load the example again</button> <button class="clr" id="clr" hidden title="Remove the example tasks you haven't changed">Clear examples</button></span></div></div>
 
 <script src="model.js"></script>
 <script src="templates.js"></script>
@@ -586,6 +604,7 @@ function normalise(){
  if(!VIEWS.includes(S.view))S.view='tree';
  if(![1,2,3].includes(S.perWeek))S.perWeek=3;
  if(!Array.isArray(S.templates))S.templates=[];
+ if(typeof S.headerOpen!=='boolean')S.headerOpen=false;
  S.pillars=M.normPillars(S.pillars);
 }
 normalise();
@@ -1076,6 +1095,11 @@ document.addEventListener('click',e=>{
  e.preventDefault();e.stopImmediatePropagation();lightbox(imgsOf(r.n),+im.dataset.zi||0);
 },true);
 
+/* header: fold to a slim bar */
+function drawHeader(){$('#hdr').classList.toggle('min',!S.headerOpen);$('#hdrt').setAttribute('aria-expanded',S.headerOpen);$('#hdrt').title=S.headerOpen?'Show less (T)':'Show more (T)';$('#hdrt').setAttribute('aria-label',$('#hdrt').title)}
+$('#hdrt').onclick=()=>{S.headerOpen=!S.headerOpen;save();drawHeader()};
+drawHeader();
+
 /* formats */
 $('#fmts').innerHTML=M.FORMATS.map(f=>`<button class="chip fchip" data-f="${f}" aria-pressed="false">${fmtGlyph(f)}${M.FORMAT_NAMES[f]}</button>`).join('');
 $('#fmts').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;const f=b.dataset.f;fmts.has(f)?fmts.delete(f):fmts.add(f);b.setAttribute('aria-pressed',fmts.has(f));render()});
@@ -1135,7 +1159,7 @@ $('#hide').addEventListener('change',e=>{S.hide=e.target.checked;save();S.goals.
 $('#newg').onclick=()=>sheet('goal');
 $('#tu').onclick=()=>{$('#toast').classList.remove('on');undo()};
 $('#clr').onclick=()=>{snap();M.clearSamples(S.goals);save();render();toast('Examples cleared. Your own tasks stayed.',true)};
-function loadExample(){const keep={hide:S.hide,perWeek:S.perWeek,templates:S.templates};const ex=sample();S={...ex,...keep,goals:[...S.goals.filter(g=>!g.sample),...ex.goals],view:'tree'};all().forEach(n=>fresh.add(n.id));save();render()}
+function loadExample(){const keep={hide:S.hide,perWeek:S.perWeek,templates:S.templates,pillars:S.pillars,headerOpen:S.headerOpen};const ex=sample();S={...ex,...keep,goals:[...S.goals.filter(g=>!g.sample),...ex.goals],view:'tree'};all().forEach(n=>fresh.add(n.id));save();render()}
 $('#reset').onclick=()=>{snap();loadExample();toast('Example loaded',true)};
 document.addEventListener('keydown',e=>{
  if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'&&!/INPUT|TEXTAREA/.test(e.target.tagName)){e.preventDefault();undo();return}
@@ -1145,6 +1169,7 @@ document.addEventListener('keydown',e=>{
  else if(['1','2','3','4'].includes(e.key)){document.querySelector(`.views [data-v="${VIEWS[+e.key-1]}"]`).click()}
  else if(e.key==='/'){e.preventDefault();$('#q').focus()}
  else if(e.key==='f'){e.preventDefault();setFilters($('#fpanel').hidden)}
+ else if(e.key==='t'){$('#hdrt').click()}
  else if(e.key==='h'){$('#hide').click()}
 });
 

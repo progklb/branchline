@@ -7,9 +7,9 @@
   // Shot = already in the archive, not edited yet (existing content).
   const STAGES = ['idea', 'shot', 'edited', 'captioned', 'scheduled', 'posted'];
   const READY_FROM = 2; // edited or later
-  // How a piece goes out. Stories and prints are tracked but don't count as weekly feed posts.
-  const FORMATS = ['photo', 'carousel', 'reel', 'story', 'print'];
-  const FORMAT_NAMES = { photo: 'Photo', carousel: 'Carousel', reel: 'Reel', story: 'Story', print: 'Print' };
+  // How a piece goes out. Reels are short vertical video; films are longer, usually landscape. Stories and prints are tracked but don't count as weekly feed posts.
+  const FORMATS = ['photo', 'carousel', 'reel', 'film', 'story', 'print'];
+  const FORMAT_NAMES = { photo: 'Photo', carousel: 'Carousel', reel: 'Reel', film: 'Film', story: 'Story', print: 'Print' };
   const NOT_FEED = new Set(['story', 'print']);
   /** True for things that go on the grid: they use weekly picks and count in pillar balance. */
   const isFeed = n => !NOT_FEED.has(n.format);

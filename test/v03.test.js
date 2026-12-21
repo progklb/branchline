@@ -100,3 +100,9 @@ test('templates carry formats through', () => {
   assert.ok(hike.kids.some(k => k.format === 'story' && k.stage === 'idea'));
   for (const tp of TEMPLATES) M.walk(tp.kids.map(k => ({ ...k, kids: k.kids || [] })), k => { if (k.format) assert.ok(M.FORMATS.includes(k.format), k.title); });
 });
+
+test('film is a long-form feed format', () => {
+  assert.ok(M.FORMATS.includes('film'));
+  assert.strictEqual(M.FORMAT_NAMES.film, 'Film');
+  assert.ok(M.isFeed({ format: 'film' }));
+});

@@ -88,6 +88,17 @@
       post('Portfolio post: the hero image', 9, { format: 'photo', pri: 2 }),
       post('Case study carousel', 14, { format: 'carousel' }),
     ]),
+    T('Short film', 'adventure', 'A longer, landscape edit of a hike or trip. Anchor date is release day.', [
+      k('Outline the story and a shot list', -21),
+      k('Shoot: wide establishing shots, details, POV and B-roll', -14, { pri: 1, desc: 'Shoot landscape. Grab extra B-roll and some clean ambient sound.' }),
+      k('Choose music and sound', -10),
+      k('Rough cut', -8, { pri: 1 }),
+      k('Fine cut, colour and sound mix', -4),
+      k('Titles, captions and thumbnail', -2),
+      post('Teaser reel (vertical cut)', -1, { format: 'reel' }),
+      post('Release the film', 0, { format: 'film', pri: 1 }),
+      stories(0, 'stills and behind the scenes'),
+    ]),
     T('Best-of carousel', 'portfolio', 'A year, season or theme in ten frames. Anchor date is post day.', [
       k('Cull the archive to the top 50', -10),
       k('Pick the final 10', -6, { pri: 1 }),

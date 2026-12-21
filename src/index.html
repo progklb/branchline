@@ -664,7 +664,7 @@ const dots='<svg viewBox="0 0 20 20"><circle cx="4" cy="10" r="1.8"/><circle cx=
 
 function node(n,goal,delay,ps=[],ctx={}){
  const kids=n.kids.filter(k=>show(k,[...ps,n]));
- const open=kids.length&&(!n.shut||filt());
+ const shut=isShut(n),open=kids.length&&!shut;
  const {t,d}=cnt(n);
  const late=goal&&n.due&&!n.done&&diff(n.due)<0;
  let pin='';
@@ -675,7 +675,7 @@ function node(n,goal,delay,ps=[],ctx={}){
  const meta=sc+(n.pick===WK?'<span class="pk">★ This week</span>':'')+fmtIcon(n.format)+pill(n.pillar)+stageChip(n)+chip(n,goal)+ring+(n.desc?'<span class="nt">notes</span>':'')+refsMeta(n);
  const drag=!goal||ctx.drag;
  const kh=open?`<ul class="kids">${kids.map((k,j)=>node(k,false,delay+140+j*70,[...ps,n],{})).join('')}</ul>`:'';
- return`<li class="nd p${+n.pri||4}${goal?' goal':''}${n.done?' done':''}${late?' late':''}${fresh.has(n.id)?' new':''}" data-id="${esc(n.id)}" style="--d:${Math.min(delay,1600)}ms">${pin}<div class="row"${drag?' draggable="true"':''}><button class="chk" data-a="done" aria-label="${n.done?'Mark incomplete':'Complete'}: ${esc(n.title)}">${tick}</button><button class="bd" data-a="edit" title="Open"><span class="t">${esc(n.title)}</span><span class="mt">${meta}</span></button>${kids.length?`${n.shut&&!filt()?`<span class="cn">${kids.length}</span>`:''}<button class="tg${n.shut&&!filt()?' shut':''}" data-a="tog" aria-label="${n.shut?'Expand':'Collapse'} subtasks">${chev}</button>`:''}<button class="more" data-a="menu" aria-haspopup="menu" aria-expanded="false" aria-label="More actions for ${esc(n.title)}">${dots}</button></div>${kh}</li>`;
+ return`<li class="nd p${+n.pri||4}${goal?' goal':''}${n.done?' done':''}${late?' late':''}${fresh.has(n.id)?' new':''}" data-id="${esc(n.id)}" style="--d:${Math.min(delay,1600)}ms">${pin}<div class="row"${drag?' draggable="true"':''}><button class="chk" data-a="done" aria-label="${n.done?'Mark incomplete':'Complete'}: ${esc(n.title)}">${tick}</button><button class="bd" data-a="edit" title="Open"><span class="t">${esc(n.title)}</span><span class="mt">${meta}</span></button>${kids.length?`${shut?`<span class="cn">${kids.length}</span>`:''}<button class="tg${shut?' shut':''}" data-a="tog" aria-label="${shut?'Expand':'Collapse'} subtasks">${chev}</button>`:''}<button class="more" data-a="menu" aria-haspopup="menu" aria-expanded="false" aria-label="More actions for ${esc(n.title)}">${dots}</button></div>${kh}</li>`;
 }
 
 function render(){
@@ -686,6 +686,7 @@ function render(){
  $('#blc').textContent=backlogGoals().filter(g=>!g.done).length||'';
  $('#clr').hidden=!M.hasSamples(S.goals);
  BEHIND=M.balance(S.goals,S.pillars,WK).behind;
+ const fk=[q,...pris,...pils,...fmts].join('|');if(fk!==lastFilt){fshut.clear();lastFilt=fk}
  const fc=pris.size+pils.size+fmts.size+(S.hide?1:0);$('#fcount').textContent=fc||'';
  ({backlog:renderBacklog,tree:renderTree,week:renderWeek,pipe:renderPipe})[S.view]();
  fresh.clear();
@@ -822,11 +823,14 @@ function del(id){
  const r=find(id);if(!r)return;
  fold(liOf(id)).then(()=>{snap();r.list.splice(r.list.indexOf(r.n),1);save();render();toast('Deleted: '+r.n.title,true)});
 }
+// While filtering, everything that matches starts open, and collapsing only lasts for that filtered view,
+// so it doesn't change how the task is folded normally.
+const fshut=new Set();let lastFilt='';
+const isShut=n=>filt()?fshut.has(n.id):n.shut;
 function toggle(id,li){
- const n=find(id).n;
- if(filt())return;
- if(n.shut){n.shut=false;n.kids.forEach(k=>fresh.add(k.id));save();render()}
- else{n.shut=true;save();fold(li.querySelector(':scope>.kids')).then(render)}
+ const n=find(id).n,f=filt();
+ if(isShut(n)){f?fshut.delete(id):(n.shut=false);n.kids.forEach(k=>fresh.add(k.id));if(!f)save();render()}
+ else{f?fshut.add(id):(n.shut=true);if(!f)save();fold(li.querySelector(':scope>.kids')).then(render)}
 }
 function stepTask(id,dir){
  const r=find(id);if(!r)return;snap();

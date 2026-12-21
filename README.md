@@ -30,6 +30,10 @@ The app isn't signed with a paid certificate, so you'll see a warning the first 
 - **Windows:** on the SmartScreen warning, click **More info** → **Run anyway**.
 - **Linux:** `chmod +x` the AppImage, then run it.
 
+## Moving to another computer
+
+Use **Export** in the footer to save a `.branchline` backup. It holds your tasks, pillars, templates and settings, plus every attached image. On the other computer, choose **Import a backup** on the welcome screen (or **Import** in the footer). Importing replaces everything in the app, after asking first.
+
 ## Developing
 
 ```sh

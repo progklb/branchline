@@ -348,6 +348,7 @@ main{padding:26px 0 120px}
 #welcome .opts button{border:1px solid var(--line);background:var(--bg);border-radius:16px;padding:16px;text-align:left;display:grid;gap:4px}
 #welcome .opts button b{font-size:17px}
 #welcome .opts button span{font-size:13px;color:var(--mute)}
+#welcome .wimp{font-size:13px}#welcome .wimp button{border:0;background:none;padding:0;color:var(--acc);font:inherit;text-decoration:underline;cursor:pointer}
 #welcome .opts .ex{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 8%,var(--card))}
 /* week cadence */
 .cad{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--mute);margin-left:auto}
@@ -514,6 +515,7 @@ form.drop{outline:3px dashed var(--acc);outline-offset:-8px}
       <button class="ex" id="wex"><b>Load the example</b><span>A sample photography roadmap to explore. Clear it later with one click; anything you change stays.</span></button>
       <button id="wblank"><b>Start blank</b><span>An empty backlog and roadmap, ready for your own ideas.</span></button>
     </div>
+    <p class="wimp">Moving from another computer? <button id="wimp">Import a backup</button></p>
   </div>
 </dialog>
 <dialog id="lb" aria-label="Image viewer"><img id="lbimg" alt=""><button class="lbx" data-lb="x" aria-label="Close">✕</button><button class="lbnav lbp" data-lb="-1" aria-label="Previous image">‹</button><button class="lbnav lbnx" data-lb="1" aria-label="Next image">›</button><div id="lbn"></div></dialog>
@@ -529,7 +531,7 @@ form.drop{outline:3px dashed var(--acc);outline-offset:-8px}
 </dialog>
 <div id="menu" role="menu" hidden></div>
 <div id="toast" role="status"><span id="tm"></span><button id="tu">Undo</button></div>
-<div class="wrap"><div class="foot"><span>Keys: 1–4 switch view · N new · / search · F filters · T header · Ctrl+Z undo</span><span><button id="reset">Load the example again</button> <button class="clr" id="clr" hidden title="Remove the example tasks you haven't changed">Clear examples</button></span></div></div>
+<div class="wrap"><div class="foot"><span>Keys: 1–4 switch view · N new · / search · F filters · T header · Ctrl+Z undo</span><span><button id="imp">Import</button> <button id="exp">Export</button> <button id="reset">Load the example again</button> <button class="clr" id="clr" hidden title="Remove the example tasks you haven't changed">Clear examples</button></span></div></div>
 
 <script src="model.js"></script>
 <script src="templates.js"></script>
@@ -1172,6 +1174,20 @@ $('#tu').onclick=()=>{$('#toast').classList.remove('on');undo()};
 $('#clr').onclick=()=>{snap();M.clearSamples(S.goals);save();render();toast('Examples cleared. Your own tasks stayed.',true)};
 function loadExample(){const keep={hide:S.hide,perWeek:S.perWeek,templates:S.templates,pillars:S.pillars,headerOpen:S.headerOpen};const ex=sample();S={...ex,...keep,goals:[...S.goals.filter(g=>!g.sample),...ex.goals],view:'tree'};all().forEach(n=>fresh.add(n.id));save();render()}
 $('#reset').onclick=()=>{snap();loadExample();toast('Example loaded',true)};
+async function exportData(){
+ if(!window.branchline||!window.branchline.exportData)return toast('Export needs the desktop app');
+ try{const r=await window.branchline.exportData(JSON.stringify(S));if(r)toast(`Exported ${r.file}${r.images?` with ${r.images} image${r.images>1?'s':''}`:''}`)}
+ catch(e){toast('Export failed: '+String(e.message||e).replace(/^Error invoking remote method '[^']+': (Error: )?/,''))}
+}
+async function importData(){
+ if(!window.branchline||!window.branchline.importData)return toast('Import needs the desktop app');
+ try{
+  const r=await window.branchline.importData();if(!r)return false;
+  snap();S=r.state;normalise();if(wel.open)wel.close();drawPillChips();fresh.clear();save();render();
+  toast(`Imported ${all().length} tasks${r.images?` and ${r.images} image${r.images>1?'s':''}`:''}`,true);return true;
+ }catch(e){toast('Import failed: '+String(e.message||e).replace(/^Error invoking remote method '[^']+': (Error: )?/,''));return false}
+}
+$('#exp').onclick=exportData;$('#imp').onclick=importData;
 document.addEventListener('keydown',e=>{
  if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'&&!/INPUT|TEXTAREA/.test(e.target.tagName)){e.preventDefault();undo();return}
  if(e.key==='Escape'){closeMenu();setFilters(false)}
@@ -1187,6 +1203,7 @@ document.addEventListener('keydown',e=>{
 /* first run */
 const wel=$('#welcome');
 $('#wex').onclick=()=>{wel.close();loadExample()};
+$('#wimp').onclick=importData;
 $('#wblank').onclick=()=>{wel.close();S=blank();save();render();toast('Blank slate. Press + New to add your first idea.')};
 wel.addEventListener('cancel',e=>e.preventDefault());
 

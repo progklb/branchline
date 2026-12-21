@@ -6,6 +6,7 @@ A content roadmap shaped like a tree. A film-strip timeline runs down the page, 
 - **Roadmap:** scheduled goals on a timeline, with nested subtasks, priorities, notes, links and reference images.
 - **Templates:** start a hike, portrait shoot, zine or photo book from a ready-made plan, or save your own.
 - **Pillars and pipeline:** sort work into your own pillars (e.g. Client work, Adventure, Personal) with a target share of posts each, and move each post through Idea → Shot → Edited → Captioned → Scheduled → Posted.
+- **Formats:** mark each piece as a Photo, Carousel, Reel, Story or Print. Stories and prints are tracked without using a weekly slot.
 - **This week:** pick 1 to 3 posts a week, with scored suggestions and a weekly review.
 
 | Backlog | This week |
